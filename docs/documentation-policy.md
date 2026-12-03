@@ -21,7 +21,7 @@ commit 和註解也適用. 行銷文案和社群貼文是創意文字, 改用 `r
 | 4. 術語 | 一個概念只用一個詞 | [glossary.tsv](glossary.tsv) |
 | 5. 數值與參數 | 每個數字只有一個出處, 一個量只用一種單位 | technical-writing 的 Structure, 規格另看 document-types 的 Parameters |
 | 6. 圖 | 什麼問題用什麼圖, 圖後要接文字 | [diagrams](../main/.agents/skills/technical-writing/references/diagrams.md) 與維護規則 10 |
-| 7. 證據與量測 | 主張需要哪一階證據, 量測結果和規則分開放 | [evidence-ladder](../main/.agents/skills/evidence-ladder/SKILL.md), document-types 的 Observations |
+| 7. 證據與量測 | 主張需要哪一階證據, 量測結果和規則分開放, 兩組量測的差異何時能歸因 | [evidence-ladder](../main/.agents/skills/evidence-ladder/SKILL.md) 與它的 [comparison](../main/.agents/skills/evidence-ladder/references/comparison.md), document-types 的 Observations |
 | 8. 繁中可讀性 | 台灣用語, 標點, 去掉 AI 痕跡, 保留規格值 | [readable-zh-tw](../main/.agents/skills/readable-zh-tw/SKILL.md) 與它的[技術文檔細則](../main/.agents/skills/readable-zh-tw/references/technical-docs.md) |
 | 9. 維護 | 單一真相源, 讀者分層, 語言分層, 歷史紀錄 | [docs/README 維護規則](README.md#維護規則) |
 
@@ -33,7 +33,7 @@ commit 和註解也適用. 行銷文案和社群貼文是創意文字, 改用 `r
 4. 寫完跑 [`writing-lint`](../main/.agents/skills/technical-writing/scripts/writing-lint), 加上
    `--glossary docs/glossary.tsv`. 它只回報, 不阻擋.
 5. 文件裡有 Mermaid 圖時, 再跑 [`scripts/render-diagrams.py`](../scripts/render-diagrams.py) `check`.
-6. 規格要再照 document-types 的 review checklist 逐條檢查.
+6. 規格要再照 document-types 的 review checklist 逐條檢查. 量測報告照 Measurement report 的 checklist.
 
 ## 規格的範本
 

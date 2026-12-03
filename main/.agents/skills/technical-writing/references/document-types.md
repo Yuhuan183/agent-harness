@@ -17,6 +17,7 @@ of a spec.
 | Operations | How do I do this task? | Purpose, prerequisites, warnings, numbered steps, check, rollback |
 | README or index | What is this, and where do I start? | Purpose in one paragraph, entry table by reader goal, links to owners |
 | Record | What happened, and what did we decide? | Date, context, result or decision, evidence. Add entries only at the end |
+| Measurement report | What changed, by how much, and why? | See [Measurement report](#measurement-report) |
 
 ## Spec
 
@@ -97,6 +98,77 @@ Use a flowchart or a state diagram for the overview. Put a paragraph after it
 that gives the same result. Use a sequence diagram when a message crosses a
 page reload or a process boundary. [diagrams.md](diagrams.md) gives the rules
 for each diagram.
+
+## Measurement report
+
+The user accepted a before-and-after comparison report on 2026-12-03 as the
+reference. This section gives its shape. A report that shows a problem and its
+fix uses the same rules. Give it one card for each problem: the condition, the
+numbers before and after, and the change.
+
+The rules for numbers and causes are in the `evidence-ladder` skill,
+`references/comparison.md`. This section covers the page.
+
+### Sections, in order
+
+1. Title: the name of the report, for example "Stream 60 fps to 30 fps:
+   comparison report". Do not put results in the title.
+2. Result line, under the title in a larger size: the key results with their
+   numbers, and what the data cannot tell.
+3. Conditions, in four short lines or fewer: the source, the devices, each
+   run with its version and its time, and the method behind the numbers.
+4. Key figures: one tile for each headline number. Give a "?" tile to a
+   measure that the runs cannot compare.
+5. One section for each device or subject, with its own charts.
+6. Scope and unknowns, in the main text.
+7. Appendix.
+
+### Titles and labels
+
+- Give each section title the result with its number. Example: "Phone A:
+  power -9.8%, GPU process -38.7%, page stays at 60 fps". A condition is not
+  a result. Put the condition in the line under the title.
+- Label the two runs with the value of the variable that changed, for example
+  "60fps" and "30fps". Do not use before and after, first and second, or test
+  codes. Put other differences in the legend, for example "30fps (480p, then
+  720p)".
+- Name a change by what it does. Do not use a ticket, merge request, or commit
+  number. Put commit IDs only in the method part of the appendix.
+
+### Charts
+
+- Group the charts by device or subject.
+- For each metric, draw one small column chart with two columns from zero. Put
+  the value above each column. Under the chart, give the change in percent and
+  one word: better, worse, or flat. The direction that is better for the metric
+  decides the word.
+- Write on each chart how to read it, for example "lower uses less power". Do
+  not add a separate table that explains how to read the charts.
+- Do not use an index chart (the first run as 100). Readers find it hard to
+  read.
+
+### Appendix
+
+- Collapse each part. Make its summary line state the point of the part, for
+  example "GPU process lower in every reading".
+- Include these parts:
+  - the conditions of each run, in a table
+  - the full numbers for each device, for both time windows
+  - every reading, as "A to B"
+  - the event readings, such as freezes and temperatures
+  - each unit conversion
+  - the other conditions that differ
+  - the method, with the paths to the raw data
+- Generate each table from the data. Mark rows with thin samples in the table.
+
+## Review checklist for a measurement report
+
+1. Does the title name the report, and the line under it give the results?
+2. Does each section title give a result with a number?
+3. Are the two runs labelled with the value that changed?
+4. Does each chart say which direction is better?
+5. Can a reader understand each change without an internal ID?
+6. Does each appendix part start with its point?
 
 ## Review checklist for a spec
 

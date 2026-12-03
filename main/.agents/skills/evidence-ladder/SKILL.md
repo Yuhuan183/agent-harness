@@ -141,3 +141,5 @@ whether to believe its readings.
 
 How much of a set the evidence has to cover — and who decides — is in
 [references/coverage.md](references/coverage.md).
+
+Comparing two runs and naming a cause: [references/comparison.md](references/comparison.md).
