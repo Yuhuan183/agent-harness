@@ -9,9 +9,8 @@ description: |
 # Technical Writing
 
 This skill sets controlled-language rules for non-creative text. The rules adapt
-the concepts of ASD-STE100 Simplified Technical English. They do not copy the
-STE specification or its dictionary. Creative text, such as marketing copy and
-social posts, is out of scope: use `readable-zh-tw` for it.
+the concepts of ASD-STE100 Simplified Technical English. Creative text, such as
+marketing copy and social posts, is out of scope: use `readable-zh-tw` for it.
 
 ## Structure
 
@@ -63,6 +62,11 @@ STE has no Chinese dictionary, so these rules carry its concepts to Chinese.
 - Taiwan terms, punctuation, and the removal of AI patterns follow
   `readable-zh-tw`.
 
+## Replies
+
+In a chat reply, keep a cause and its result, or a rule and its exception, in
+one sentence.
+
 ## Glossary
 
 A project keeps its approved terms in `docs/glossary.tsv`. Each row has the
@@ -73,6 +77,6 @@ document uses.
 ## Check
 
 Run `~/.agents/skills/technical-writing/scripts/writing-lint <files>`, with
-`--glossary docs/glossary.tsv` when the project has one. The lint reports long
-sentences, likely passive voice, chained 的 modifiers, and rejected terms. It only reports; it does not block.
-Treat each finding as a question for the writer, not as a verdict.
+`--glossary docs/glossary.tsv` when the project has one. It only reports; it
+does not block. Treat each finding as a question for the writer, not as a
+verdict.

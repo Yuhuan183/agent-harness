@@ -10,7 +10,7 @@ what turns "the resident surface grew" from something a person might notice
 into something a commit cannot pass without answering for.
 
 What it measures is deliberately wider than the contracts. The resident bucket
-holds both contract bodies *plus* every skill's and role's `name` and
+holds the contract body *plus* every auto-invocable skill's and every role's `name` and
 `description`, because those are injected every turn as well; counting role
 bodies alone left half the resident cost outside the budget until 2026-08-01,
 and that half was also the ratchet's only bypass - move a sentence from a skill

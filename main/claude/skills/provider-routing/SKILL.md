@@ -13,7 +13,7 @@ Own model/role selection and verifier eligibility. Do not choose dispatch shape 
 ## Model profiles
 
 - The user owns the main-session model and effort through the session selector; tracked settings pin neither. Never switch silently.
-- Reference profiles: **H** = Opus/high or Fable/low; **X** = Opus/high or Fable at medium–xhigh. Every named role runs at high effort or lower. Only the main session under X may raise effort to xhigh.
+- Reference profiles: **H** = Opus/high or Fable/low; **X** = Opus/high or Fable at medium–xhigh. Named roles run at high or lower. Only a Fable main session under X may raise effort to xhigh.
 - Treat model names as dated operational references, not guarantees. External indices are priors only: prefer the task-relevant model + harness + setting result, then update it with local outcomes.
 - Optimize cost per acceptable outcome, not raw token price. Include retries, review/rework, wall-clock, and failure risk. Until a tier reaches the configured sample floor, deliberately explore instead of naming a winner; once sampled, local ledger evidence overrides external priors.
 - Claude profiles are **deployment presets**, not per-dispatch routes. Every named role pins model and effort in frontmatter from `selection.default`. For a persistent change, run `main/claude/scripts/model-routing activate-profile --profile <name>` in the source checkout, review it, deploy with `scripts/sync.sh --apply`, then start a new session. The command updates all pins transactionally and `check-pins` verifies the preset. Editing only `~/.claude` is a temporary machine-local override that weekly integrity will report as source drift.
@@ -28,10 +28,9 @@ Own model/role selection and verifier eligibility. Do not choose dispatch shape 
 | `plan-verifier` | A material Plan warrants a fresh Opus challenge |
 | `verifier` | A completed claim matches an independent-verifier trigger (below) |
 | `security-reviewer` / `security-executor` | Security review (read-only) / approved security implementation |
+| `general-purpose` | A review must run commands, or a document reader test (`doc-drift/references/reader-test.md`). Its report is review evidence, never a verifier verdict; read-only by brief only |
 
-Named Claude roles own model and effort in frontmatter; omit invocation-level `model` except to sample a second rung deliberately. Security keeps its capability split: review is read-only; implementation starts only from an approved contract. Named-role presets never include Fable. Independent read-only perspectives may run in parallel, but implementation has one writer — never two writers on the same artifacts.
-
-Claude no-write roles lack Bash, so a verdict that depends on running something returns INCONCLUSIVE naming the exact missing check. Commands run by the main session are intermediate evidence, never an independent verdict.
+Named Claude roles own model and effort in frontmatter; omit invocation-level `model` and `effort` except to sample a second rung deliberately. The ledger attests effort only through the pin. Security keeps its capability split: review is read-only; implementation starts only from an approved contract. Named-role presets never include Fable. Independent read-only perspectives may run in parallel, but implementation has one writer — never two writers on the same artifacts.
 
 ## Route evidence and experience
 

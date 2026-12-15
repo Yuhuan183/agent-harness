@@ -184,3 +184,6 @@ The rules for numbers and causes are in the `evidence-ladder` skill,
 8. Is each number in the parameter table, one time, with one unit?
 9. Does each diagram have a paragraph after it that gives the same result?
 10. Does each scenario have an acceptance row?
+11. If other people or agents will work from this spec, did a
+    [reader test](../../doc-drift/references/reader-test.md) run, and was each
+    of its findings checked?

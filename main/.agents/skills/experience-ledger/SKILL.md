@@ -37,6 +37,8 @@ and session automatically; a native Claude dispatch then only needs its outcome:
   edit the ledger. The metrics count rows, so a second row is another sample,
   not a fix.
 - **Route flags are not yours to type.** Omit `--profile/--model/--effort`.
+  Exception: `general-purpose` has no resolver route, so its `review` record
+  needs `--profile <active> --effort inherit`; the transcript still checks the model.
   The model comes from the dispatch's own transcript and the rest from the
   resolver, with the tag `route_source: transcript-verified`. Only
   provider-attested tiers may drive a route change, so a typed route cannot
