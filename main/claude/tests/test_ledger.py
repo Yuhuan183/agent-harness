@@ -194,6 +194,7 @@ class SharedSkillTests(unittest.TestCase):
         self.assertEqual(
             installed,
             [
+                "doc-drift",
                 "evidence-debugging",
                 "evidence-ladder",
                 "experience-ledger",
@@ -229,8 +230,9 @@ class SharedSkillTests(unittest.TestCase):
         aliases that may since have moved, so it is tagged `resolver-assumed`
         and stays out of the decision set (user-directed 2026-07-28).
         """
-    def _stub_pair(self, session: str, agent: str, ts: str) -> list[dict]:
-        return [{"ts": ts, "event": event, "agent_type": "explore",
+    def _stub_pair(self, session: str, agent: str, ts: str,
+                   agent_type: str = "explore") -> list[dict]:
+        return [{"ts": ts, "event": event, "agent_type": agent_type,
                  "agent_id": agent, "session_id": session,
                  "dispatch_id": f"{session}:{agent}",
                  "request_source": "claude-code",
@@ -331,6 +333,97 @@ class SharedSkillTests(unittest.TestCase):
             self.assertIn("arefused", rows[0]["dispatch_id"])
             self.assertIn("contradicts the provider-recorded route", rows[0]["reason"])
             self.assertNotIn("usage:", rows[0]["reason"])
+
+    def test_the_sweep_answers_capitalized_explore_and_diagnostic_stubs(self) -> None:
+        """Two stub shapes the hook stages every week could not be swept.
+        `Explore` is the spelling since the 2026-11-10 rename, but the stub
+        filter compared it against ROLES before the alias applied, so the
+        logger answered "no staged SubagentStop stub". A `general-purpose` stub
+        with no `--class` raised KeyError on the default-class lookup. Both
+        were refused on every Stop of every session (2026-12-15: 17 and 87
+        dispatch ids, 28 MB of refusal rows)."""
+        import datetime
+
+        hook = ROOT / "main/claude/hooks/experience-pending.py"
+        log = ROOT / "main/.agents/skills/experience-ledger/scripts/experience-log"
+        old = (datetime.datetime.now(datetime.timezone.utc)
+               - datetime.timedelta(hours=3)).isoformat(timespec="seconds")
+        other = "11111111-1111-1111-1111-111111111111"
+        with tempfile.TemporaryDirectory() as temp:
+            pending = Path(temp) / "pending.jsonl"
+            rows = (self._stub_pair(other, "acapital", old, "Explore")
+                    + self._stub_pair(other, "ageneral", old, "general-purpose"))
+            pending.write_text("".join(json.dumps(r) + "\n" for r in rows),
+                               encoding="utf-8")
+            ledger = Path(temp) / "ledger.jsonl"
+            refusals = Path(temp) / "refusals.jsonl"
+            env = {**os.environ,
+                   "AGENT_EXPERIENCE_PENDING": str(pending),
+                   "AGENT_EXPERIENCE_LEDGER": str(ledger),
+                   "AGENT_EXPERIENCE_LOG_BIN": str(log),
+                   "AGENT_EXPERIENCE_SWEEP_REFUSALS": str(refusals)}
+            done = subprocess.run(
+                [sys.executable, str(hook)],
+                input=json.dumps({"hook_event_name": "Stop", "session_id": "mine"}),
+                env=env, capture_output=True, text=True)
+            self.assertEqual(0, done.returncode, "the hook must fail open")
+            reasons = (refusals.read_text(encoding="utf-8")
+                       if refusals.exists() else "")
+            self.assertEqual("", reasons, "no stub should be refused")
+            written = [json.loads(line) for line
+                       in ledger.read_text(encoding="utf-8").splitlines()
+                       if line.strip()] if ledger.exists() else []
+            by_id = {row["dispatch_id"]: row for row in written}
+            self.assertEqual({f"{other}:acapital", f"{other}:ageneral"},
+                             set(by_id))
+            self.assertEqual("explore", by_id[f"{other}:acapital"]["role"])
+            self.assertEqual("other", by_id[f"{other}:ageneral"]["task_class"])
+            self.assertTrue(all(row["outcome"] == "unjudged" for row in written))
+
+    def test_a_refused_dispatch_is_not_retried_on_every_stop(self) -> None:
+        """`Stop` fires at the end of every assistant turn in every session, and
+        the sweep re-ran the logger for every stub it had already been refused
+        on. One refusal became one row per turn: 66,008 rows in 2026-12 alone,
+        and up to a hundred logger runs inside each Stop hook. A refusal is
+        recorded once; the stub stays pending, so weekly-integrity still
+        reports it with that reason."""
+        import datetime
+
+        hook = ROOT / "main/claude/hooks/experience-pending.py"
+        old = (datetime.datetime.now(datetime.timezone.utc)
+               - datetime.timedelta(hours=3)).isoformat(timespec="seconds")
+        with tempfile.TemporaryDirectory() as temp:
+            pending = Path(temp) / "pending.jsonl"
+            pending.write_text("".join(
+                json.dumps(r) + "\n" for r in self._stub_pair(
+                    "11111111-1111-1111-1111-111111111111", "arefused", old)),
+                encoding="utf-8")
+            calls = Path(temp) / "calls"
+            refusing = Path(temp) / "experience-log"
+            refusing.write_text(
+                "import sys\n"
+                f"open({str(calls)!r}, 'a').write('x')\n"
+                "sys.stderr.write('experience-log: error: refused\\n')\n"
+                "sys.exit(2)\n", encoding="utf-8")
+            refusals = Path(temp) / "refusals.jsonl"
+            env = {**os.environ,
+                   "AGENT_EXPERIENCE_PENDING": str(pending),
+                   "AGENT_EXPERIENCE_LEDGER": str(Path(temp) / "ledger.jsonl"),
+                   "AGENT_EXPERIENCE_LOG_BIN": str(refusing),
+                   "AGENT_EXPERIENCE_SWEEP_REFUSALS": str(refusals)}
+            for _ in range(3):
+                done = subprocess.run(
+                    [sys.executable, str(hook)],
+                    input=json.dumps({"hook_event_name": "Stop",
+                                      "session_id": "other"}),
+                    env=env, capture_output=True, text=True)
+                self.assertEqual(0, done.returncode, "the hook must fail open")
+            self.assertEqual("x", calls.read_text(encoding="utf-8"),
+                             "the logger ran again for an already-refused stub")
+            rows = refusals.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(1, len(rows))
+            self.assertIn("arefused", pending.read_text(encoding="utf-8"),
+                          "the refused stub must stay visible")
 
     def test_unjudged_records_never_enter_a_routing_cohort(self) -> None:
         """The whole reason the sweep is safe. `decision_eligible` requires one

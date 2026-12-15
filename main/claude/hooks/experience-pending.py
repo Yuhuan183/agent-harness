@@ -299,6 +299,24 @@ def sweep_unjudged(current_session, now):
     except OSError:
         pass
 
+    # A refusal is recorded once. `Stop` fires at the end of every assistant
+    # turn in every session, and re-running the logger for a stub it already
+    # refused filed one more identical row per turn: 66,008 rows in 2026-12
+    # alone, and up to a hundred logger runs inside one Stop hook. The stub
+    # stays pending, so weekly-integrity still reports it with its reason; to
+    # retry after a logger fix, remove that id's row from the refusal file.
+    try:
+        with open(SWEEP_REFUSALS, encoding="utf-8", errors="replace") as stream:
+            for raw in stream:
+                try:
+                    row = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(row, dict) and row.get("dispatch_id"):
+                    answered.add(row["dispatch_id"])
+    except OSError:
+        pass
+
     stale = {}
     try:
         with open(PENDING, encoding="utf-8", errors="replace") as stream:

@@ -53,7 +53,11 @@ import sys
 # 2.1.285 (2026-09-30): same procedure, asked for by weekly-integrity. A
 # `general-purpose` leaf on haiku made one Agent call; the gate refused it and
 # denials.jsonl recorded `caller=general-purpose` (03:44:04Z, session 440580c0).
-CARRIER_VALIDATED_ON = (2, 1, 285)
+#
+# 2.1.347 (2026-12-15): same procedure, found overdue by a harness audit. A
+# `general-purpose` leaf on haiku made one Agent call; the gate refused it and
+# denials.jsonl recorded `caller=general-purpose` (09:25:38Z, session 76f79afa).
+CARRIER_VALIDATED_ON = (2, 1, 347)
 
 try:  # Observability must never be able to break the boundary it observes.
     import denial_log

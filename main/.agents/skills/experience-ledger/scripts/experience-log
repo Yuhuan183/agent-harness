@@ -264,7 +264,11 @@ def consume_pending_locked(dispatch_id: str | None = None, remove: bool = True,
     candidates = [
         i for i, row in enumerate(lines)
         if row.get("event") == "SubagentStop"
-        and (row.get("agent_type") in ROLES
+        # Apply the alias before the role check: since the 2026-11-10 rename
+        # the hook stages `Explore`, and comparing the raw spelling refused
+        # every recon stub as "no staged SubagentStop stub" (2026-12-15).
+        and (LEGACY_ROLE_ALIASES.get(row.get("agent_type"),
+                                     row.get("agent_type")) in ROLES
              or "codex" in (row.get("agent_type") or ""))
         and (dispatch_id is None or row.get("dispatch_id") == dispatch_id)
         and (expected_stop is None or row == expected_stop)
@@ -473,7 +477,11 @@ def main() -> int:
             f"--request-source {args.request_source} requires provider {expected_provider}"
         )
     if args.task_class is None:
-        args.task_class = DEFAULT_CLASSES[args.role]
+        # A diagnostic role has no default class and no route, so an
+        # unclassified record of one is `other`: logged, never in a cohort.
+        # A bare lookup raised KeyError for every swept `general-purpose`
+        # stub (2026-12-15).
+        args.task_class = DEFAULT_CLASSES.get(args.role, "other")
     if args.tier is None:
         args.tier = (
             "full" if args.task_class == "review"

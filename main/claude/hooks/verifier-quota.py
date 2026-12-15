@@ -160,7 +160,9 @@ def main() -> int:
                 f"verifier ({spent[key]}). Distinct failure surfaces do not add "
                 "quota — verify at the smallest coherent integration boundary "
                 "instead of stacking gates. If this really is a new top-level "
-                "task, re-dispatch with AGENT_ALLOW_SECOND_VERIFIER=1.",
+                "task, tell the user: this hook reads "
+                "AGENT_ALLOW_SECOND_VERIFIER=1 from its own process "
+                "environment, which an Agent call cannot set.",
                 file=sys.stderr)
             if denial_log is not None:
                 denial_log.record("verifier-quota", "second-outcome-verifier",
