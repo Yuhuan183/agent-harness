@@ -112,7 +112,7 @@
 manifest 部署的檔案沒有一份在 `docs/` 底下. 這一層是 pull 成本: 打開它的人付一次, 而且可以
 不看完. 兩件事看住這一層. [`scripts/docs-size-report.py`](../scripts/docs-size-report.py) 只報
 不擋; 另有一道 `DOC_SPRAWL_CEILING` 數量級鬆閘, 只抓「一份文件已經不是一份文件」. 逼近鬆閘時,
-正解是拆檔或搬回真正的 owner, 不是調高常數. 預算仍然嚴格生效在出貨層: 兩份契約, skill 與
+正解是拆檔或搬回真正的 owner, 不是調高常數. 預算仍然嚴格生效在出貨層: 一份契約, skill 與
 role 的 `description`, 每一支出貨 skill 的本文. 規範見[契約瘦身](contract-slimming.md).
 
 9. 證據錨點: **不要用裸的 short SHA 指涉本 repo 的變更.** 分支在 merge 前會 rebase, rebase 會改寫

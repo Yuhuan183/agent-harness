@@ -19,9 +19,11 @@ Hook 的「失敗模式」是它自己出錯時會怎樣. 這在設計時就選�
 預設是 fail-open. fail-closed 是刻意的例外, 目前七個有界 gate, 每個都只在很窄的條件下攔截.
 
 兩類講的是**不同的故障**: fail-open 是「hook 自己壞掉時放行」, fail-closed 是「條件成立時
-主動攔」. 多數 gate 兩邊都成立: 套件跑不起來, 版本讀不到, 目標指不出來都擋.
-`verifier-quota` 只有後者 — 自己的 state 壞掉時放行, 因為預算護欄不該為了自己的記帳拒絕
-派工. 分類看的是哪一種故障, 不是有沒有 `return 2`.
+主動攔」. 多數 gate 在條件評估不了時也擋: 套件跑不起來, 版本讀不到, 目標指不出來都擋.
+例外如下. `verifier-quota` 自己的 state 壞掉時放行, 因為預算護欄不該為了自己的記帳拒絕
+派工. `managed-target-guard` 讀不到 manifest 時放行, 並在 stderr 說明. 另外, 讀 payload 的
+閘在 payload 解不開時一律放行 (見[這個閘等於沒有的條件](#什麼條件下這個閘等於沒有)).
+分類看的是哪一種故障, 不是有沒有 `return 2`.
 
 ## 逐一說明
 
@@ -29,7 +31,7 @@ Hook 的「失敗模式」是它自己出錯時會怎樣. 這在設計時就選�
 
 | Hook | 事件 | 只在什麼條件攔截 | 逃生口 |
 |---|---|---|---|
-| [commit-test-gate](../main/claude/hooks/commit-test-gate.py) | PreToolUse[Bash] | 指令含 `git commit` 且目標 repo 的測試套件為紅 (或逾時). 「含」與「目標」怎麼判定見[下一節](#怎麼認出一個-commit-以及它-commit-到哪裡) | `AGENT_SKIP_TEST_GATE=1` 前綴 (用於刻意提交紅狀態) |
+| [commit-test-gate](../main/claude/hooks/commit-test-gate.py) | PreToolUse[Bash] | 指令含 `git commit` 且目標 repo 的測試套件為紅 (或逾時). 套件是 repo 根目錄下含 `test_*.py` 的 `.claude/tests/` 或 `main/claude/tests/`; 兩者都沒有的 repo 不受影響. 「含」與「目標」怎麼判定見[下一節](#怎麼認出一個-commit-以及它-commit-到哪裡) | `AGENT_SKIP_TEST_GATE=1` 前綴 (用於刻意提交紅狀態) |
 | [push-consent-gate](../main/claude/hooks/push-consent-gate.py) | PreToolUse[Bash] | 指令任一段是 `git push` (含 `-C`, 絕對路徑, force, dry-run) 而使用者沒有在 30 分鐘內放行; 或指令本身碰到放行用的 sentinel (助理不得自己放行). 2026-09-06 加: 一次 push 的同意被讀成持續授權, 連續五次未經同意 push, 提醒沒有擋住, 所以改成閘 | 使用者在 prompt 打 `! touch ~/.claude/telemetry/push-consent-armed` 放行**一次**, 下一個 push 用掉它 |
 | [leaf-redispatch](../main/claude/hooks/leaf-redispatch.py) | PreToolUse[Agent] | caller `agent_type` 非空, 亦即 leaf 嘗試再派工 | 回到 main session 派工 |
 | [runtime-guard](../main/claude/hooks/runtime-guard.py) `--gate` | PreToolUse[Agent] | 派工受限 reviewer (verifier/plan-verifier/security-reviewer) 但 CLI 版本過舊或未知, 無法保證唯讀邊界 | 升級 CLI 重開 session, 或改在 main session 做 |
@@ -73,18 +75,13 @@ Bash 側那一格判的不是字串相等, 所以拆開講. 兩個問題要分�
 - `$R`, `~` 與萬用字元先解析.
 - 絕對路徑指不到目錄時就以此為由擋下, 不放行.
 
-執行檔與參數雙雙來自展開 (`$G $C`), 或是交給 `eval` 與 `sh -c` 的不可讀字串, 一樣擋. 代價是
-`$EDITOR "$FILE"` 在有套件的 repo 會被擋.
+執行檔與參數雙雙來自展開 (`$G $C`), 或是交給 `eval`, `sh -c` 或直譯器 (例如 heredoc) 的不可讀字串, 一樣當成 commit:
+跑目標 repo 的套件, 紅了就擋. 代價是 `$EDITOR "$FILE"` 在有套件的 repo 每次都先跑一次套件,
+套件紅時被擋.
 
 **文字層到此為止.** 不帶 `commit` 字樣的 wrapper 由 pre-commit 那一側 (Git argv 邊界) 接手.
-settings 的前置過濾做不到上面這些判定, 所以改成「字串裡有展開就一律交給 hook 判斷」.
-
-兩個設計要點:
-
-- **能力邊界, 不解析 shell**: no-write roles 不提供 Bash. 需要執行命令的驗證留在 main session,
-  而 main 自行跑的命令只能算中間證據, 不能取代獨立 verdict.
-- **safety 先於 budget**: PreToolUse[Agent] 依序跑 `leaf-redispatch`, `runtime-guard`,
-  `verifier-quota`: 先拒絕 leaf orchestration, 再評估版本安全邊界, 最後才算 verifier 額度.
+settings 的前置過濾 (一個 `case`, 比對 `commit`, `git`, `$` 與反引號) 做不到上面這些判定,
+所以改成「字串裡有展開就一律交給 hook 判斷」.
 
 ### Fail-open (只記錄/提醒)
 
@@ -108,21 +105,27 @@ settings 的前置過濾做不到上面這些判定, 所以改成「字串裡有
 
 - **commit-test-gate** — 連續 20 次 `git commit` 裡超過一半帶 `AGENT_SKIP_TEST_GATE=1` 前綴.
   那時它擋下的不是紅狀態而是流程, 逃生口已經變成正常路徑; 該問的是套件為什麼常紅.
-- **push-consent-gate** — 連續 10 次 push 全部事先取得同意, 且沒有一次是助理自己碰放行 sentinel.
+- **push-consent-gate** — 連續 90 天, denial log 沒有任何 `push-consent-gate` 攔截, 包括助理
+  自己碰放行 sentinel, 而且期滿時一次刻意的 `git push --dry-run` 仍被它攔下. 放行的 push 不留
+  紀錄, 所以只能數攔截; 那次刻意觸發是為了分清「沒有人違規」與「閘已經死了」.
   它 2026-09-06 才從提醒升成閘, 理由是提醒沒擋住連續五次未經同意的 push; 上面那個觀察成立
   就表示升級的前提消失, 該退回提醒.
-- **leaf-redispatch** — client 本身開始保證單層派工 (載體在真派工裡量不到巢狀呼叫).
+- **leaf-redispatch** — client 本身開始保證單層派工. 觀察方法: 刻意讓一個 leaf 嘗試派工,
+  這道閘還沒出手, client 就已經拒絕.
   那時它是永遠不會觸發的死碼, 而死碼比沒有碼更糟: 它讓人以為有一道防線.
 - **runtime-guard `--gate`** — reviewer 的唯讀邊界改由 frontmatter allowlist 單獨保證,
   不再依賴 CLI 版本. 版本檢查那時沒有對象.
-- **verifier-quota** — ledger 顯示同一 top-level task (以 prompt 為界) 的第二個 verifier
-  從未給出不同結論.
-  那時它擋的純粹是成本. 反方向的觀察 (擋到的多數其實是新任務) 讓它變成誤報機器; 兩邊都成立
-  才拿掉, 只有一邊成立是重新調而不是移除. **它本來就是預算護欄不是安全邊界**, 所以這條的
-  門檻比其他六個低.
+- **verifier-quota** — 自 2026-08-20 起累積 10 次 `verifier` 派工, 而這道閘從未攔過任何一次.
+  派工數以 `~/.claude/telemetry/delegation.jsonl` 裡 `agent_type` 為 `verifier` 的
+  `SubagentStart` 列計算. 2026-12-15 時是 8 次, 照每月約 2 次估計, 2027-01 前後會到. 期間內
+  設過 `AGENT_ALLOW_SECOND_VERIFIER=1` 就不算數, 因為覆寫在記錄之前就放行. 有沒有設過, 只能從
+  `settings.json` 的 `env` 與使用者的說法確認. 只攔不放的閘只有
+  攔下時才改變行為, 所以這表示拿掉它在那段期間不會改變任何結果. 被擋的第二個 verifier 不會
+  留下結論, 所以「它有沒有給出不同結論」量不到. **它本來就是預算護欄不是安全邊界.**
 - **managed-target-guard** — 部署改成不可寫 (唯讀掛載, 或 HOME 那一份是指回 checkout 的 symlink).
   寫入託管檔這條路本身消失, 閘就沒有邊界要守.
-- **githooks/pre-commit** — CI 覆蓋每一條 commit 路徑, 而且在 push 之前就跑完.
+- **githooks/pre-commit** — server 端的檢查 (protected branch 加上必要的 CI) 覆蓋每一條
+  commit 路徑, 而且擋在變更進入主幹之前.
   在那之前, 它守住文字層看不到的那一段 (wrapper script, 名為 `git` 的 function, PATH 覆蓋).
   而 `--no-verify` 與 `-c core.hooksPath=` 仍然繞得過去; 它從來不是無條件的.
 
@@ -136,9 +139,9 @@ settings 的前置過濾做不到上面這些判定, 所以改成「字串裡有
 回報成功, 然後被 Job Object 殺掉. 所以「設定成開啟」在那個平台上等於沒有 (見
 [ecc-survey](research/ecc-survey.md) 的 C7).
 
-本 repo 沒有平台維度的等價物 (六個閘都是 Python, 都跑得起來), 但有一個更貼身的:
+本 repo 沒有平台維度的等價物 (七個閘都是 Python, 都跑得起來), 但有一個更貼身的:
 
-**六個閘全部在 payload 解不開時靜默放行.** 那是刻意的: 「malformed input: never break
+**讀 payload 的六個閘 (pre-commit 以外) 全部在 payload 解不開時靜默放行.** 那是刻意的: 「malformed input: never break
 unrelated tool calls」. 但後果是 **client 改一次 payload 形狀, 六個閘同時變啞, 而套件不會
 變紅**. 因為 pipe-test 用的是我們自己寫的合成 payload, 它保持舊形狀.
 
@@ -149,11 +152,14 @@ unrelated tool calls」. 但後果是 **client 改一次 payload 形狀, 六個�
 | `push-consent-gate` | payload 非 JSON; `tool_name` 不是 Bash | 不會 |
 | `leaf-redispatch` | payload 非 JSON; **或載體欄位 `agent_type` 不再送達** | **會** —— `CARRIER_VALIDATED_ON` 記著上次真派工驗證的版本, `weekly-integrity` 逾期會叫 |
 | `runtime-guard --gate` | payload 非 JSON. 版本讀不到時它**擋**而不是放行, 所以那一條不算 | 不會 |
-| `verifier-quota` | payload 非 JSON; 沒有 `prompt_id`; 自己的 state 不可寫 | 不會 |
+| `verifier-quota` | payload 非 JSON; 沒有 `prompt_id`; 自己的 state 不可寫 | `prompt_id` 那條**會** —— 連續 3 次以上, `weekly-integrity` 會報 |
 | `managed-target-guard` | payload 非 JSON; **manifest 讀不到** | manifest 那條**會** —— 它放行時寫 stderr 說明 |
 
-**七格裡只有兩格有人會知道**, 而其中一格 (`leaf-redispatch`) 是因為那個載體真的消失過一次,
-代價付過了才裝上戳章. 另外五格現在靠的是「payload 形狀不會變」這個沒有檢查的假設.
+**七格裡只有一格整格有人會知道**: `leaf-redispatch`, 因為那個載體真的消失過一次, 代價付過了
+才裝上戳章. `managed-target-guard` 只有 manifest 那一條會被發現, `verifier-quota` 只有缺 `prompt_id` 那一條會. `githooks/pre-commit` 那格
+靠的是每個 clone 都跑過 `sync.sh`. 其餘三格 (`commit-test-gate`, `push-consent-gate`,
+`runtime-guard --gate`) 與那兩格的 payload 條件, 都假設 payload 形狀不會變, 而這個假設沒有檢查.
+`verifier-quota` 的 state 不可寫跟 payload 無關, 同樣沒有人會發現.
 
 **不現在補的理由**: 補法只有一種 —— 每個閘各做一次真實觸發並記下當時的 client 版本, 也就是
 `CARRIER_VALIDATED_ON` 那套. 那是七次真實派工/提交/推送, 而其中兩次 (push, commit) 會動到
@@ -161,11 +167,13 @@ unrelated tool calls」. 但後果是 **client 改一次 payload 形狀, 六個�
 一次」—— 一次, 而且被抓到了.
 
 **推翻條件**: payload 形狀第二次改變, 或任何一個閘被發現靜默放行了它該擋的東西. 那時要裝的
-是七個戳章, 不是七道新閘.
+是七個戳章, 不是七道新閘. 發現的方法: 每 90 天重新觀察部署目標時, 記下每個閘最後一次真實
+攔截是哪一天, 寫在 `scripts/deployment-verification.tsv` 的 `.claude/hooks` 列.
+以前會攔的閘久沒有攔截, 就是第一個警訊.
 
 ## Hook 讀的環境開關
 
-上面兩張表的「逃生口」欄只列了**攔截時**用得到的那幾個. 這一節列**全部** —— 因為
+上面 fail-closed 表的「逃生口」欄只列了**攔截時**用得到的那幾個. 這一節列**全部** —— 因為
 `main/claude/hooks/*.py` 讀而這份文件沒寫的開關, 操作者沒有辦法發現它存在, 而它可能正是
 攔截訊息叫他去設的那一個.
 
@@ -175,7 +183,7 @@ unrelated tool calls」. 但後果是 **client 改一次 payload 形狀, 六個�
 
 | 開關 | 誰讀 | 做什麼 | 預設 |
 |---|---|---|---|
-| `AGENT_SKIP_TEST_GATE=1` | [commit-test-gate](../main/claude/hooks/commit-test-gate.py), [githooks/pre-commit](../main/claude/githooks/pre-commit) | 放行一次刻意的紅狀態提交. **不是環境讀取**: 它是指令前綴, gate 對指令字面比對, 所以正規化不會讓它更容易被解除 | 無 |
+| `AGENT_SKIP_TEST_GATE=1` | [commit-test-gate](../main/claude/hooks/commit-test-gate.py), [githooks/pre-commit](../main/claude/githooks/pre-commit) | 放行一次刻意的紅狀態提交. Bash 側**不讀環境**: 它比對指令字面的前綴, 所以正規化不會讓它更容易被解除. git 側從環境讀它, 因為 `AGENT_SKIP_TEST_GATE=1 git commit` 這個前綴會把它放進 git 的環境 | 無 |
 | `AGENT_ALLOW_SECOND_VERIFIER=1` | [verifier-quota](../main/claude/hooks/verifier-quota.py) | 同一 prompt 內放行第二個 outcome verifier | 無 |
 | `AGENT_HARNESS_PYTHON` | [commit-test-gate](../main/claude/hooks/commit-test-gate.py) | 指定跑套件用的直譯器, 跳過搜尋. **攔截訊息會指名它**, 所以它必須在這裡查得到 | 依序試 `sys.executable` 與內建清單 |
 | `AGENT_HARNESS_REPO` | [managed-target-guard](../main/claude/hooks/managed-target-guard.py), [weekly-integrity](../main/claude/hooks/weekly-integrity.py) | 指定來源 checkout 的位置: 閘拿哪一份 manifest 判斷「託管」, 週檢拿哪一份比對部署漂移 | 讀 `~/.agents/skills/.agent-harness-source` 標記 |
@@ -205,12 +213,13 @@ Hook 建置規範 (真實目錄先證明可跑 → 合成 pipe-test → `jq` 驗
 
 六個 gate 會留下拒絕紀錄, 攔截時各寫一行到 `~/.claude/telemetry/denials.jsonl`, 由共用的
 [denial_log](../main/claude/hooks/denial_log.py) 負責. 欄位是 `gate`, 短代碼 `reason` 與
-時間; 有 payload 的再帶 session 與 agent_type —— commit gate 是 git hook, 拿不到 payload,
-所以它的列只有前三欄. 用代碼而不是散文, 是為了讓「連續擋幾次」數得出來而不必去 parse
+時間; 有 payload 的再帶 session, agent_type 與 tool_name. 每個閘還會加上自己的細節欄位, 例如
+`suite`, `targets`, `caller`. `commit-test-gate` 的列沒有 session 與 agent_type: 它記錄時不帶 payload, 而 `githooks/pre-commit` 共用同一段程式, 所以 git 側的攔截也記在
+`commit-test-gate` 名下. 用代碼而不是散文, 是為了讓「連續擋幾次」數得出來而不必去 parse
 給人看的訊息.
 
 加這件事是因為 2026-08-08 想回答「閘多常擋人」時只能考古 transcript, 而前三次都測錯
-(過程在 landing-log). `delegation.jsonl` 記派工起訖, 先前沒有對應的拒絕紀錄.
+(過程在 [landing-log-earlier](research/landing-log-earlier.md)). `delegation.jsonl` 記派工起訖, 先前沒有對應的拒絕紀錄.
 
 三件刻意不做的事:
 
@@ -222,6 +231,7 @@ Hook 建置規範 (真實目錄先證明可跑 → 合成 pipe-test → `jq` 驗
   把 telemetry 路徑佔成檔案, 斷言 gate 仍然回 exit 2. gate 對它的條件 fail-closed,
   對它的簿記 fail-open, 兩者不能對調.
 - **不記內容.** 只留 payload 的識別欄位 (session, agent_type, tool_name), 不留指令本身.
+  例外是 `push-consent-gate`: 它留下指令的前 200 字, 用來分辨誤擋.
 
 `scripts/denial-report.py` 按 gate, reason 與日期彙總; `python3
 ~/.claude/hooks/denial_log.py --tail 20` 印最近幾筆原始列.
@@ -233,11 +243,11 @@ Hook 建置規範 (真實目錄先證明可跑 → 合成 pipe-test → `jq` 驗
 迴圈的機率.** 這是 ECC #2142 的機轉描述 (勘查見 [ecc-survey](research/ecc-survey.md) 的 B4).
 我們只借形狀, 沒有借任何一個位元組, 也沒有借它的效果數字 (它沒發表).
 
-**條件在落地前量過** (`scripts/denial-report.py`, 2026-09-08): 最長連續攔截是
-`commit-test-gate` 18 次, `managed-target-guard` 5 次.
+「前三次完整」這個門檻在落地前量過 (`scripts/denial-report.py`, 2026-09-08): 最長連續攔截是
+`commit-test-gate` 18 次, `managed-target-guard` 5 次. 兩者都會越過三次.
 
-只有**訊息完全靜態**的閘會衰減. `commit-test-gate` 不衰減, 兩個理由各自成立. 它的訊息帶著
-失敗套件的十五行尾巴, 套件變了, 訊息就變. 而它的 git 側那一半拿不到 payload, 沒有 session
+只有**訊息完全靜態**的閘會衰減, 目前只有 `managed-target-guard` 接上了衰減. `commit-test-gate` 不衰減, 兩個理由各自成立. 它的訊息帶著
+失敗套件的十五行尾巴, 套件變了, 訊息就變. 而它記錄時不帶 payload, 兩側都沒有 session
 可以計數.
 
 序號由 `denial_log.record()` 回傳, 而**它算不出來時 (沒有 session, 或紀錄讀不到) 一律發完整
@@ -259,6 +269,11 @@ Hook 建置規範 (真實目錄先證明可跑 → 合成 pipe-test → `jq` 驗
   裡「artifact 所有權仍屬判斷」的由來.
 - Hook 是本機單機防線. 重要規則不能只靠單機 hook, enforcement 分層是
   `Claude hook → pre-commit → CI → monitoring`, 攔截點依序變晚 ([playbook 第 9 節](engineering-playbook.md#9-enforcement-層級與-bootstrap)).
+- **能力邊界, 不解析 shell**: no-write roles 根本不給 Bash, 而不是給了 Bash 再解析指令判斷
+  唯讀 (那條路是已退場的 `readonly-bash.py`). 需要執行命令的驗證留在 main session, 而 main
+  自行跑的命令只能算中間證據, 不能取代獨立 verdict.
+- **safety 先於 budget**: PreToolUse[Agent] 依序跑 `leaf-redispatch`, `runtime-guard`,
+  `verifier-quota`: 先拒絕 leaf orchestration, 再評估版本安全邊界, 最後才算 verifier 額度.
 - reviewer 唯讀邊界是兩層合力: frontmatter **allowlist** (只放行列出的工具, 所以會變更狀態的
   MCP 工具都不在其中), `runtime-guard` (版本不足就擋派工). 用 allowlist 而非 denylist 的理由
   就在這裡: denylist 對沒列到的 MCP 工具會預設放行.

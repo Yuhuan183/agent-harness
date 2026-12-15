@@ -189,10 +189,10 @@ main/.agents/scripts/python3-run scripts/project-init.py <repo> --verify   # 0 �
 
 ## 驗收
 
-- 新 session 中全域 CLAUDE.md 只有三節短規則; `provider-routing`, `baton-dispatch`,
-  `headroom-protocol` 出現在可用 skill 清單且能按需載入.
-- `headroom-protocol` 與 `task-observer` 是平台 wrapper, 其共用內文與資源分別連回
-  `~/.agents/skills/<name>`.
+- 新 session 中全域 CLAUDE.md 只有三節短規則; `provider-routing`, `baton-dispatch`, 以及沒有被
+  `skillOverrides` 關掉的 `headroom-protocol`, 出現在可用 skill 清單且能按需載入.
+- `headroom-protocol`, `task-observer` 與 `doc-drift` 是平台 wrapper, 其共用內文與資源分別連回
+  `~/.agents/skills/<name>`. 後兩者只能用 `/<name>` 叫.
 - 跑 2–3 個真實任務比對遵循度與 token (方法見 `contract-slimming.md` 的驗收段).
 - 「client 真的在讀這個目標」這項觀察記在 `scripts/deployment-verification.tsv`. manifest 每個
   目標一列, 帶觀察日, client 版本與觀察結果 (skill 出現在 session 的清單, hook 回 exit 2,

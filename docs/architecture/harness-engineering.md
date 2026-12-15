@@ -18,8 +18,8 @@
 每個只在很窄的條件下攔截, 每個都有逃生口.
 
 **用什麼量.** trap 做行為驗收: 一個自足的小專案, 一份逐字 brief, 加一個機械 grader. grader
-只執行與比 diff, 不看報告. hook 用合成 stdin 做 pipe-test, 正常, 略過, 防循環, 錯誤四種輸入
-各走一次.
+只執行與比 diff, 不看報告. hook 用合成 stdin 做 pipe-test, 正常, 該攔截, 防繞過三種輸入
+各走一次, payload 解不開時要放行 (細節在 [hook-system](../hook-system.md)).
 
 **已知怎麼壞.**
 
@@ -60,7 +60,8 @@ Main 不是派工器而已: 它負責需求定義, 歧義, 架構, 風險, 切�
 
 - 診斷型 hook 一律 fail-open, 壞掉時放行 —— 診斷工具故障不該讓人無法工作.
 - 六個 gate 會留下拒絕紀錄, 攔截時各寫一行, 讓「多常擋人」數得出來; 讀它的是
-  [`denial-report.py`](../../scripts/denial-report.py), 而它只報不決定.
+  [`denial-report.py`](../../scripts/denial-report.py), 而它只報不決定. git 側的
+  攔截記在哪個名下, 見 [hook-system](../hook-system.md).
 - 五支只報不擋的工具回答「這裡現在長什麼樣」, 而不是「這次改動對不對」; 清單在
   [根 README](../../README.md).
 

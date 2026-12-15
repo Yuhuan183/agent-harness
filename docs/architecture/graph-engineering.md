@@ -15,7 +15,7 @@ context 保護, fresh-context 獨立性, 或明顯較便宜的角色檔位值得
 |---|---|---|
 | **Role** | 權限, 工具, 判斷與停止邊界 | 七個固定角色, 在 [`main/claude/agents/`](../../main/claude/agents/) |
 | **Task class** | ledger 裡可比較的 cohort | 清單與各自的定義在 [metrics](../../main/.agents/skills/experience-ledger/references/metrics.md); 有幾個刻意不參與決策 |
-| **Lens** | 這次要攻擊的接縫 | 語意接縫, 狀態與並行, 契約邊界, 測試有效性 |
+| **Lens** | 這次要攻擊的接縫 | 語意接縫, 狀態與並行, 契約邊界, 測試有效性, 數值與渲染, 文件與部署 |
 
 三個維度為什麼要分開, 論證在 [playbook](../engineering-playbook.md#leaf-分派的三層契約).
 `recon` (定位, 盤點, 摘要) 與 `review` (有界, 對抗式的唯讀審查, 必須指定 lens) 即使都由
@@ -26,7 +26,8 @@ QC 把一件事制度化: **報告是一組待證主張, 不是證據.** 每次�
 **實體承載物**, 不能只是散文約定 —— 沒有承載欄位的規則無法驗證.
 
 **用什麼量.** dispatch ledger 記每一筆的 outcome, route 與 token; `weekly-integrity` 掃
-有沒有 staged 了卻沒記錄的派工.
+有沒有 staged 了卻沒記錄的派工; `delegation-report` 讀 `delegation.jsonl`, 數派工次數並抓
+巢狀派工.
 
 **已知怎麼壞.**
 
@@ -45,7 +46,7 @@ preflight, parity 與目標端證據四件齊全.
 
 | 問題 | 這個 repo 的答案 |
 |---|---|
-| 誰先做 | 預設沒有人 —— 直接執行是預設, 派工要先通過三項成本測試 |
+| 誰先做 | 預設沒有人 —— 直接執行是預設, 派工要先通過成本測試: 四項收益至少一項明顯超過開銷 |
 | 誰並行 | 以任務形狀 batching, 不以檔案數或 request bullet; 一個可寫 artifact 一個 owner |
 | 做完給誰 | 回 main. leaf 不再派工, 由 `leaf-redispatch` 擋 |
 
@@ -72,8 +73,8 @@ flowchart TD
     threshold -- "Yes" --> revise["Revision suggestion<br/>human-reviewed; no silent switch"]
     revise --> approve["Human approval<br/>preset/config change in source"]
     approve --> redeploy["sync.sh --apply + new session"]
-    redeploy -. "next dispatch epoch" .-> chooseProvider
-    keep -. "next dispatch" .-> chooseProvider
+    redeploy -. "next dispatch epoch" .-> chooseProfile
+    keep -. "next dispatch" .-> chooseProfile
 ```
 
 ## Routing: 同一個角色, 不同的檔位

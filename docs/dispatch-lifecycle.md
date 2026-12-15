@@ -3,7 +3,7 @@
 派工的規則散在幾個地方, 各司其職: `baton-dispatch` 管形狀與 QC, `provider-routing`
 管路由與 fallback, `experience-ledger` 管記帳. 這份文件把它們串成一條可驗證的鏈. 它涵蓋
 一次派工從解析路由到寫進 ledger 的過程: 中間每個狀態由哪個東西承載, 可以用什麼命令驗,
-以及哪些推論不成立.
+以及哪些推論不成立. 派工前的兩個條件, Plan readiness 與 discovery 的讀取範圍, 也在這裡.
 
 維護這個 harness 時, 這裡是「怎麼確認派工管理沒有破洞」的入口.
 
@@ -14,16 +14,18 @@
 | 狀態 | 承載物 | 怎麼看 |
 |---|---|---|
 | resolved | resolver 的 JSON 輸出 | `model-routing resolve --role <role>` |
-| launched | `dispatch_id` (`<session>:<agent>`) | pending stub 的 `SubagentStart` 列; 沒有 hook 的派工者由 `experience-stage --start` 自己寫 |
-| running | harness 追蹤的子代理狀態 | SubagentStart/Stop 承載; 沒有 hook 的派工者由 `experience-stage` 承載 |
-| collected | leaf 的最終回覆 + main 的 QC | `[LEAF_RESULT]` 記錄 |
-| logged | ledger 一列 schema-3 記錄 | `experience.jsonl`; `experience-report` 讀它 |
+| launched | `dispatch_id` (`<session>:<agent>`) | `~/.agents/telemetry/experience-pending.jsonl` 的 `SubagentStart` 列, 由 `experience-pending.py` hook 寫; 沒有 hook 的派工者由 `experience-stage --start` 自己寫 |
+| running | 同一個 id 有 `SubagentStart` 而沒有 `SubagentStop` | 同一個 pending 檔 |
+| collected | leaf 跑完的 `SubagentStop` 列 | 同一個 pending 檔; 沒有 hook 的派工者由 `experience-stage --stop` 寫. main 的 QC 結論不在這裡, 在 logged 那列的 `outcome` |
+| logged | ledger 一列 schema-3 記錄 | `~/.agents/telemetry/experience.jsonl`, 由 `experience-log --from-pending` 寫; `experience-report` 讀它 |
+
+`[LEAF_DISPATCH]` 與 `[LEAF_RESULT]` 兩行紀錄只給人看, 不是承載物 (見下方第三條規則).
 
 漏掉任一個承載物, 該狀態就只能靠自述. 這正是 2026-07-26 兩個 finding 的共同形狀.
 
 ### 沒有 hook 的派工者自己寫承載物
 
-Claude 兩側的 stub 由 SubagentStart/Stop hook 落. 沒有這種 hook 的派工路徑, launched 與
+Claude 的 Start 與 Stop 兩筆 stub 由 SubagentStart/Stop hook 落. 沒有這種 hook 的派工路徑, launched 與
 collected 就沒有承載物. 漏記的 outcome 沒進 ledger, 也沒有東西知道它存在過. 漏記不是隨機的:
 難做或失敗的派工最容易被放掉, 所以 cohort 會偏向成功樣本. 這一節原本為 2026-09-14 之前的
 native Codex 而寫. 留著它, 是因為它擋的是「有承載物沒有 hook」這個形狀, 不是某一個 provider.
@@ -68,7 +70,8 @@ Readiness 的承載物是帶穩定 ID 的 Plan 或 brief, 加上那一次 `plan-
 「怎麼傳進來」, 不描述「有多可信」. Codex 自己會把套用的 thread settings 寫進 rollout. 那才是
 provider 記錄的證據, 也就是機器可驗的遙測, 不是 agent 自述.
 
-現在 `experience-log --from-pending` 會從該次派工的 rollout 讀出 model 與 effort:
+`experience-log --from-pending` 會從該次派工的 rollout 讀出 model 與 effort. Claude 走向 Codex
+的派工在 2026-09-14 退場, 這段遙測則照當時的保留規則留著 (見[驗證清單](#驗證清單)最後一段):
 
 - 沒宣告 → 用證據填, 記為 `route_source: rollout-verified`
 - 宣告且相符 → 同樣記為 `rollout-verified`
@@ -82,16 +85,19 @@ Claude 側跑同一條規則, 用自己的證據 (2026-07-29). subagent transcri
 resolver 解出的 pin; 同一家族才記 `transcript-verified`. route 只寫家族 (`claude-sonnet`),
 哪一代由 CLI 決定. 實際跑的 id 另記在 `observed_model` (2026-09-30 起). 家族對不上就是路由
 違規, 照樣拒絕. 一份 transcript 出現兩個 model, 就什麼都不背書. effort 在 Claude 沒有
-provider 記錄, 由 `check-pins` 顧.
+provider 記錄, 所以紀錄裡的 effort 是 pin 背書, 不是實測; `check-pins` 確認 pin 與 profile
+一致. 派工時用 Agent 的 `effort` 參數覆寫, 紀錄就會和實際不符, 所以 `provider-routing`
+要求除了刻意抽樣以外不要覆寫.
 
-## 兩條所有權規則, 一條擋得住, 一條擋不住
+## 三條派工規則, 一條擋得住, 兩條擋不住
 
 **「每個 top-level task 至多一個 outcome verifier」現在有機制托底, 但托底的單位是
 prompt, 不是 task.** 承載欄位是 payload 的 `prompt_id`; 同一個 prompt 內第二次派 `verifier`
 直接 exit 2. top-level task 是判斷邊界, 不是欄位, 而 `prompt_id` 只是最接近的代理. 所以
 **跨 prompt 的同一個任務會拿到新的額度**: 少擋, 不誤擋. 要真正 per-task, 得有 orchestrator
-帶進 payload 的穩定 task id. runtime 目前沒有, 所以把缺口攤開講. 真的是新任務, 就用
-`AGENT_ALLOW_SECOND_VERIFIER=1` 重派. payload 沒有 `prompt_id` 時放行並附註. 這是預算護欄,
+帶進 payload 的穩定 task id. runtime 目前沒有, 所以把缺口攤開講. hook 只數
+`subagent_type` 為 `verifier` 的派工, `plan-verifier` 不計. 真的是新任務, 就設
+`AGENT_ALLOW_SECOND_VERIFIER=1`. hook 從它自己的行程環境讀這個變數, Agent 工具沒有地方帶它. payload 沒有 `prompt_id` 時放行並附註. 這是預算護欄,
 不是安全邊界; 讀不到承載欄位時, 不該盲目拒絕.
 
 **「一個 writable artifact 一個 owner」仍然是判斷, 沒有機制.** 這是刻意的:
@@ -123,7 +129,7 @@ outcome with `experience-ledger`」才是耐久載體; 它有 schema, 也有拒�
 
 ## 驗證清單
 
-改動派工管理相關的東西之後, 跑這些:
+改動派工管理相關的東西之後, 在 repo 根目錄跑這些:
 
 ```bash
 main/.agents/scripts/python3-run -m unittest discover -s main/claude/tests          # 全套; 下面兩個是重點
@@ -139,4 +145,5 @@ main/.agents/scripts/python3-run -m unittest discover -s main/claude/tests -k Cl
 
 派工該不該發, 怎麼拆, QC 怎麼做 → `baton-dispatch`. provider 怎麼選, fallback 怎麼跳,
 verifier 什麼時候該出動 → `provider-routing`. 指標定義與 revision 門檻 →
-`experience-ledger` 的 metrics. 這裡只管狀態, 承載物與驗證.
+`experience-ledger` 的 metrics. 這裡只管狀態, 承載物, 驗證, 以及派工前的 readiness 與 discovery
+範圍.

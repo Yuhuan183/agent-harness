@@ -18,6 +18,52 @@
 本檔 2026-09 起, [`landing-log-2026-08.md`](landing-log-2026-08.md) 是 08-20 至 08-31,
 [`landing-log-earlier.md`](landing-log-earlier.md) 是 08-04 至 08-14.
 
+#### 2026-12-15 harness 稽核: EGM 試跑, 世代對齊, 50 項文件問題
+
+起因是兩件事. 一是評估 EGM 能不能整合, 讀的是
+上游 google/elephant-goldfish-model 的 commit `2718d152bacfe5ca7ae0f271b5585017f7709d09`.
+二是拿 Opus 5.5 與 Fable 5.2 的遷移指南對照, 稽核整個 harness.
+
+**EGM 不裝外掛, 改成蒸餾兩個部分:**
+
+- 理解測試 (只給文件, 先轉述再列問題): 兩份操作文件找到 37 項. 19 項當下成立並修正, 另有 4 項
+  等使用者決定政策後修正, 共 23 項. 14 項是詞彙類, 對操作層的讀者不算缺陷. `writing-lint` 對這兩份
+  文件都報 0 項. 落地成 `doc-drift` 底下的 reader test 參考檔: 讀者是 Opus 的 `general-purpose`, brief
+  要寫明讀者是誰. 只在別人或別的 agent 要照著文件做事時才跑. 選這個讀者之前用答案卷比較過:
+  `Explore` haiku/low 命中 8/19, sonnet/medium 命中 10/19, 兩者都沒過事先定的門檻
+  (兩個必中項都要中, 而且過半). Opus 加上讀者說明, 在一份文件上命中 8 項中的 7 項, 詞彙類只有 1 項.
+  每一臂只跑一次.
+- drift report (文件對照程式碼): 五份架構文件找到 13 項, 沒有誤報. 12 項成立並修正. 剩下一項是
+  上游重查腳本沒有設計文件提到, 決定不動, 因為用到它們的 skill 已經寫了. 落地成共享 skill
+  `doc-drift`: 一次一份文件, 只回報不修改, Claude 端只能用 `/doc-drift` 叫. 單份文件實跑一次約
+  17 萬 tokens.
+
+**修掉的機制缺陷:**
+
+- 部署驗證表最舊一列已 96 天, 超過 90 天上限. 測試套件因此變紅, commit gate 擋下這個 repo 的每個
+  commit. 24 個目標已重新觀察, 其中 `task-observer` 只確認了 wrapper, 手動叫用沒有實測.
+- ledger 的 unjudged sweep 從 2026-10 起失敗, 原因有三. `Explore` 改名後, 別名在角色比對之後才套用.
+  `general-purpose` 沒有預設的 task class. 被拒的 stub 在每次 Stop 都重跑. sweep 的拒絕紀錄
+  (`experience-sweep-refusals.jsonl`) 因此長到 28.4 MB. 修正後第一次 Stop 用 14.5 秒補完積壓,
+  第二次只要 0.02 秒.
+- `leaf-redispatch` 的載體在 2.1.347 重新驗證過.
+
+**改變的規則:** 回覆裡的視覺化以 `openui-view` 為主. 對話回覆的因果鏈不拆句, 依據是 Fable 5.2 的
+對照試驗 (每組一次). Opus 的 effort 上限是 high, 主 session 改成 high. ledger 裡的 Claude effort 只由
+pin 背書, 所以派工時除了刻意抽樣, 不覆寫 effort. `verifier-quota` 的移除條件改成數得出來的形式:
+自 2026-08-20 起累積 10 次 verifier 派工而從未攔過. 2026-12-15 時是 8 次, 到期日登記在
+`docs/plans/pending-evidence.md`.
+
+**留給使用者決定:**
+
+- subagent 的 `meta.json` 會記下派工時指定的 model 與 effort. 補記可以讀它, 覆寫過的 effort 就不會
+  被當成 pin.
+- 有一道 Bash gate 會把 commit 訊息 heredoc 裡提到的遠端指令當成真的指令而攔下 (2026-12-15 一次).
+  這次誤擋也讓那道閘的 90 天移除條件重新計算.
+
+**已知且接受的代價:** commit gate 解析不了一個指令時 (例如 heredoc 餵給直譯器), 會跑整套測試.
+套件紅時, 不是 commit 的指令也會被擋. [hook-system](../hook-system.md) 已寫明這個取捨.
+
 #### 2026-09-30 收斂: 等不到的等待結案, 六個來源停追, 一個永遠算不出來的欄位退場
 
 同日的上游重查 (`a5c7bfa`) 與索引整理 (`98c7cf6`) 之後, 把研究層與[等待清單](../plans/pending-evidence.md)一起收斂. 每一項都照它事先寫好的條件執行.

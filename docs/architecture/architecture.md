@@ -233,8 +233,8 @@ flowchart LR
 
 | 付費點 | 什麼時候付 | 放什麼 | 由什麼量 |
 |---|---|---|---|
-| **常駐** | 每一回合都在 context 裡 | 兩份契約; 每支 skill 與 role 的 `name` + `description` | [prompt-surface-census.py](../../scripts/prompt-surface-census.py) 的 `resident` 桶; 字數上限由 contract tests 擋 |
-| **派工** | 該 skill 或 role 真的被載入時 | skill 本文, role 本文, `references/` | 同一支腳本的 `dispatch` 與 `roles` 兩桶 |
+| **常駐** | 每一回合都在 context 裡 | 一份契約; 每支可自動叫用的 skill 與每個 role 的 `name` + `description` | [prompt-surface-census.py](../../scripts/prompt-surface-census.py) 的 `resident` 桶; 字數上限由 contract tests 擋 |
+| **派工** | 該 skill 或 role 真的被載入時 | skill 本文, role 本文, `references/` | 同一支腳本的 `dispatch` 與 `roles` 兩桶; `references/` 與薄 wrapper 背後的共用本文不在量測範圍內, 後者的字數由 contract tests 擋 |
 | **拉取** | 有人打開它時付一次, 而且可以不看完 | `docs/` | [docs-size-report.py](../../scripts/docs-size-report.py), 只報不擋 |
 | **機械** | 毫秒級, 完全不佔注意力 | hooks, tests, 報告腳本 | 測試套件自己 |
 
@@ -242,7 +242,8 @@ flowchart LR
 不一樣的事值得先知道:
 
 - **skill 的 `description` 是常駐的, 本文不是.** 把一句話從本文搬進 description 是漲常駐,
-  不是搬家.
+  不是搬家. 手動叫用的 skill (`disable-model-invocation: true`) 例外, 它的 description
+  不常駐.
 - **role 的 `description` 同樣常駐.** CLI 在每個 session 列出所有已註冊角色, 那份清單
   就是選角面.
 - **`docs/` 沒有字數預算**, 因為它是拉取成本. 但它分兩層: 只有現行指引那一層必須是真的,
@@ -326,8 +327,9 @@ SHA 引用死了六個.
 
 四層講的都是規則長什麼樣, 而它們要先到機器上才會發生任何事. **這一節沒有逐層表, 因為每一
 層走的是同一條路** —— 那正是它和另外三件的差別. 這條路只有一條:
-`scripts/deployment-manifest.tsv` 是唯一的 source→HOME 映射, `scripts/sync.sh` 做 preflight,
-merge 或 rsync, 再做 parity. 三件事跟著它:
+`scripts/deployment-manifest.tsv` 是 agent 檔案唯一的 source→HOME 映射, `scripts/sync.sh` 做
+preflight, merge 或 rsync, 再做 parity. 唯一的例外是 zsh 函式: `scripts/install-zsh-functions.sh`
+另外把它們寫進 `~/.zshrc`, 不經過 manifest. 三件事跟著它:
 
 - **repo 說了不等於部署了.** 四類證據不可互證 (上一節).
 - **託管的目標不在本機改.** `managed-target-guard` 攔住對整份託管檔案的寫入, 逃生口是改
@@ -358,9 +360,14 @@ git review 與部署. 也就是說, 這一層的授權是**經由部署間接發
 - **逃生口是設計, 不是漏洞.** 機制擋得住「不小心」, 擋不住也不該擋「刻意而且說得出理由」.
   一道沒有逃生口的閘, 換到的是被繞過或被整個關掉.
 - **拒絕會留痕.** 六個 gate 會留下拒絕紀錄, 攔截時各寫一行, 所以「多常擋人」數得出來.
+  git 側的攔截記在哪個名下, 見 [hook-system](../hook-system.md).
   逃生口用得太頻繁, 表示閘的條件寫錯了, 不是使用者有錯.
-- **契約自己說了一次.** 外部寫入, 發布, 破壞性動作與實質擴大範圍需要明確授權, 這句話在
-  常駐契約裡寫一次, 而不是散在每個流程裡重複提醒.
+- **授權規則不在常駐契約裡.** 外部寫入, 發布, 破壞性動作與實質擴大範圍需要明確授權.
+  main session 由 Claude Code 的 system prompt 說這件事. 契約重述會讓模型花力氣調和兩份
+  措辭, 所以契約測試禁止它出現. role 的契約自足, 不要求 leaf 讀主契約
+  ([harness-engineering](harness-engineering.md)), 所以會寫入的 role (`executor`,
+  `mech-executor`, `security-executor`) 各自帶 `AUTH:` 規則. App 與 Cowork 的兩份 prompt
+  也各寫一次.
 
 ### 成本: 這樣做值不值得
 

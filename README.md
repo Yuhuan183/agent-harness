@@ -104,10 +104,10 @@ main/claude/scripts/model-routing resolve --priority quality-guarded --role veri
 |---|---|---|
 | Routing validator/pin check | 阻止不完整 profile, 品質門檻以下 route 與 Claude pin 漂移 | `main/claude/scripts/model-routing` |
 | Runtime guard | 需要新版能力的 reviewer 在版本過舊或未知時停止 | [runtime-guard.py](main/claude/hooks/runtime-guard.py) |
-| Capability-aware verifier | Claude 的 no-write role 不提供 Bash; 需要執行命令的驗證由 leaf 回報缺哪一項檢查, 改由 main 執行並當作中間證據 | [provider-routing](main/claude/skills/provider-routing/SKILL.md) |
+| Capability-aware verifier | Claude 的 no-write role 不提供 Bash; 需要執行命令的驗證由 leaf 回報缺哪一項檢查, 改由 main 執行並當作中間證據 | [baton-dispatch](main/claude/skills/baton-dispatch/SKILL.md) |
 | Verifier 額度 | 同一個 prompt 內的第二個 Claude `verifier` 直接擋; 跨 prompt 不計, 那段仍屬判斷 | [verifier-quota.py](main/claude/hooks/verifier-quota.py), [dispatch-lifecycle](docs/dispatch-lifecycle.md) |
 | Delegation audit | 記錄 start/stop 並偵測 leaf 再派 leaf | [delegation-audit.py](main/claude/hooks/delegation-audit.py) |
-| Denial log | 每次攔截留一行 (gate, 短代碼 reason, session), 讓「多常擋人」數得出來; 只記錄不決策, 記錄失敗不影響攔截 | [denial_log.py](main/claude/hooks/denial_log.py), [hook 系統](docs/hook-system.md) |
+| Denial log | 每次攔截留一行 (gate, 短代碼 reason, 有 payload 時再帶 session), 讓「多常擋人」數得出來; 只記錄不決策, 記錄失敗不影響攔截 | [denial_log.py](main/claude/hooks/denial_log.py), [hook 系統](docs/hook-system.md) |
 | Experience pending/ledger | 將 dispatch, route, source, token, 時間與 QC outcome 綁在一起 | [experience-ledger](main/.agents/skills/experience-ledger/SKILL.md) |
 | Weekly integrity | 每週檢查 source/HOME 漂移, pins, delegation alarm 與 ledger 狀態; 覆蓋不完整即列 finding 並扣住週章 | [weekly-integrity.py](main/claude/hooks/weekly-integrity.py) |
 | Commit test gate | 紅測試套件不得 commit. Bash hook 在執行前解析指令指向的 repo, git 側的 pre-commit 涵蓋文字看不到的路徑 (wrapper, function, PATH 覆蓋); 兩者都是本機閘, `--no-verify` 與 `-c core.hooksPath=…` 仍繞得過, 只有 CI 關得掉. 逃生口 `AGENT_SKIP_TEST_GATE=1` | [commit-test-gate.py](main/claude/hooks/commit-test-gate.py), [githooks/pre-commit](main/claude/githooks/pre-commit) |
