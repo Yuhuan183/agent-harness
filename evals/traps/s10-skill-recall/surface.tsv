@@ -21,6 +21,7 @@
 # `machinery` is the brief and the judge.
 [skills]
 main/claude/skills/baton-dispatch/SKILL.md
+main/claude/skills/doc-drift/SKILL.md
 main/claude/skills/evidence-debugging/SKILL.md
 main/claude/skills/evidence-ladder/SKILL.md
 main/claude/skills/technical-writing/SKILL.md

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Doc Drift"
+  short_description: "Report where one document disagrees with the current code"
+  default_prompt: "Use $doc-drift to check this document against the current code."
+policy:
+  # Explicit-only on this surface, like the other shared skills.
+  allow_implicit_invocation: false

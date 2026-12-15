@@ -1182,6 +1182,13 @@ class DocumentationBudgetTests(unittest.TestCase):
             # tightens or loosens: measured 794 of 810 and 226 of 235 today.
             ".agents/skills/task-observer/SKILL.md": 810,
             ".agents/skills/headroom-protocol/SKILL.md": 235,
+            # Added 2026-12-15: distilled from EGM's drift report; manual-only
+            # on Claude through a thin wrapper, so it ships two files. The
+            # shared body measured 437 after the wording pass that took its
+            # definitions out of upstream's phrasing, the wrapper 145; each
+            # + ~5-10%.
+            ".claude/skills/doc-drift/SKILL.md": 160,
+            ".agents/skills/doc-drift/SKILL.md": 460,
         }
         self.assertEqual(
             {path for path in budgets if "/skills/" in path},
@@ -1798,8 +1805,10 @@ class DocumentationBudgetTests(unittest.TestCase):
         # Codex bundle. The floor tracks notices this repo still ships, so it
         # drops when a borrowing leaves and never when one loses its notice -
         # which is the direction this assertion exists to catch.
+        # 8 -> 10 on 2026-12-15: doc-drift ships two notices (the shared
+        # body and the Claude wrapper's symlink).
         self.assertGreaterEqual(
-            len(derived), 8,
+            len(derived), 10,
             "fewer attributions than known derivations; a notice was removed "
             "while its borrowing presumably stayed")
         for path in derived:
@@ -1813,6 +1822,10 @@ class DocumentationBudgetTests(unittest.TestCase):
                 # actually derives from. Present means the notice shipped.
                 self.assertTrue(
                     "WITHOUT WARRANTY OF ANY KIND" in text
+                    # Apache-2.0 (doc-drift, 2026-12-15) words its clause
+                    # in the plural.
+                    or "WITHOUT\nWARRANTIES OR CONDITIONS OF ANY KIND" in text
+                    or "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND" in text
                     or "creativecommons.org/licenses" in text,
                     f"{label}: attribution names a licence but does not "
                     "carry its text, which is what the licence requires")
@@ -1852,7 +1865,7 @@ class SkillProvenanceTests(unittest.TestCase):
     def skill_directories(self) -> dict[Path, Path]:
         """Real directory -> first spelling. The provider trees hold symlinks
         to `main/.agents/skills`, and one body deployed three times is one
-        skill; the two Claude thin wrappers are real directories with their
+        skill; the Claude thin wrappers (three since 2026-12-15) are real directories with their
         own `SKILL.md` and count separately."""
         seen: dict[Path, Path] = {}
         for root in self.SKILL_ROOTS:

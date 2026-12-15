@@ -10,6 +10,12 @@ Decide the dispatch shape — direct, one agent, bounded parallel, workflow, or 
 觸發：已經決定要派工、「怎麼拆」「平行處理」「批次」「多個 writer」。
 不觸發：小修改、已知目標查找、緊耦合除錯（留在 main 直接做）。
 
+## doc-drift
+
+Compare one design document or README with the current code and report where they disagree, with a citation on both sides. Report only; never edit. Use when the user asks whether a document is stale or matches the code, and before a branch is merged.
+觸發：「文件跟程式碼對得上嗎」「查 drift」「這份文件過期了嗎」「合併前查過期主張」。
+不觸發：寫新文件、程式碼審查、一次查完整個資料夾。
+
 ## evidence-debugging
 
 Diagnose a reported defect from a reproduction you have actually run, and stop at the root cause unless repair was asked for. Invoke when the request says something is broken, failing, throwing, flaky, wrong, or slow, or asks to diagnose or debug — and in zh-TW: 出問題, 壞了, 掛了, 不會動, 有 bug, 很慢, 為什麼會, 查一下, 幫我看. Do not use for explaining code, reviewing a diff, refactoring, or writing a test for behaviour that already works.
