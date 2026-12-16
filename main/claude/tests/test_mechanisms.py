@@ -667,6 +667,56 @@ class MechanismTests(unittest.TestCase):
             self.assertFalse(stamp.exists())
 
 
+    def _profile_stdout(self, settings: dict | None, hooks_link: bool = True,
+                        set_profile: bool = True) -> str:
+        """Run the weekly check with CLAUDE_CONFIG_DIR at a scratch profile.
+
+        Orca gives each account a profile directory: it links the directories
+        of ~/.claude into it and keeps its own copy of settings.json, which it
+        updates from ~/.claude only when it prepares the profile. A session
+        there runs the copy (2026-12-16).
+        """
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / "home"
+            claude = home / ".claude"
+            (claude / "hooks").mkdir(parents=True)
+            (home / ".agents/telemetry").mkdir(parents=True)
+            profile = Path(temp) / "profile"
+            profile.mkdir()
+            if hooks_link:
+                (profile / "hooks").symlink_to(claude / "hooks")
+            else:
+                (profile / "hooks").mkdir()
+            if settings is not None:
+                (profile / "settings.json").write_text(json.dumps(settings),
+                                                       encoding="utf-8")
+            env = {**os.environ, "HOME": str(home), "AGENT_HARNESS_REPO": str(ROOT)}
+            env.pop("AGENT_EXPERIENCE_LEDGER", None)
+            env.pop("AGENT_EXPERIENCE_PENDING", None)
+            env.pop("CLAUDE_CONFIG_DIR", None)
+            if set_profile:
+                env["CLAUDE_CONFIG_DIR"] = str(profile)
+            return subprocess.run(
+                [sys.executable, str(ROOT / "main/claude/hooks/weekly-integrity.py")],
+                env=env, capture_output=True, text=True).stdout
+
+    def test_a_profile_settings_copy_without_the_repo_hooks_is_reported(self) -> None:
+        repo = json.loads((ROOT / "main/claude/settings.json").read_text(encoding="utf-8"))
+        stale = {key: value for key, value in repo.items() if key != "hooks"}
+        out = self._profile_stdout(stale)
+        self.assertIn("CLAUDE_CONFIG_DIR profile", out)
+        self.assertIn("settings.json", out)
+        current = self._profile_stdout({**repo, "theme": "dark"})
+        self.assertNotIn("CLAUDE_CONFIG_DIR profile", current)
+        self.assertNotIn("CLAUDE_CONFIG_DIR profile",
+                         self._profile_stdout(stale, set_profile=False))
+
+    def test_a_profile_directory_that_is_not_the_deployed_one_is_reported(self) -> None:
+        repo = json.loads((ROOT / "main/claude/settings.json").read_text(encoding="utf-8"))
+        out = self._profile_stdout(repo, hooks_link=False)
+        self.assertIn("CLAUDE_CONFIG_DIR profile", out)
+        self.assertIn("hooks", out)
+
     def _integrity_stdout(self, rows: list[dict]) -> str:
         """Run the weekly check over a ledger of `rows` in a scratch HOME."""
         with tempfile.TemporaryDirectory() as home:

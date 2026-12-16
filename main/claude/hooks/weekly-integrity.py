@@ -462,6 +462,46 @@ try:
         checks_completed = False
         findings.append(f"contract-repo check failed: {exc}")
 
+    # A CLAUDE_CONFIG_DIR profile (Orca makes one per account) is where this
+    # session reads settings.json, not ~/.claude. Orca links the directories of
+    # ~/.claude into the profile and keeps its own settings.json copy. It
+    # updates that copy from ~/.claude only when it prepares the profile: a new
+    # Orca terminal or agent launch (Orca 1.4.310 app code). Restarting claude
+    # in an open terminal does not, so a deploy can be absent from the session
+    # that runs (2026-12-16).
+    profile = os.environ.get("CLAUDE_CONFIG_DIR")
+    if (profile and os.path.isdir(os.path.join(harness_repo, "main", "claude"))
+            and os.path.realpath(profile) != os.path.realpath(claude_dir)):
+        try:
+            stale = []
+            for source_rel, target_rel, mode in load_deployment_manifest(harness_repo):
+                parts = target_rel.split("/")
+                if len(parts) != 2 or parts[0] != ".claude":
+                    continue
+                deployed = os.path.join(claude_dir, parts[1])
+                in_profile = os.path.join(profile, parts[1])
+                if mode == "merge-json":
+                    verify = subprocess.run(
+                        [sys.executable,
+                         os.path.join(harness_repo, "scripts", "merge-settings.py"),
+                         os.path.join(harness_repo, source_rel), in_profile, "--verify"],
+                        capture_output=True, text=True, timeout=budget(15))
+                    if verify.returncode != 0:
+                        stale.append(f"{parts[1]}: repo-declared settings not present")
+                elif (os.path.isdir(os.path.join(harness_repo, source_rel))
+                        and os.path.isdir(deployed)
+                        and os.path.realpath(in_profile) != os.path.realpath(deployed)):
+                    stale.append(f"{parts[1]}: not a link to ~/.claude/{parts[1]}")
+            if stale:
+                findings.append(
+                    f"CLAUDE_CONFIG_DIR profile {profile} differs from the deployed "
+                    "~/.claude (this session reads the profile). Orca updates the "
+                    "profile settings.json from ~/.claude only when it opens a new "
+                    "terminal or launches an agent; see docs/setup.md:\n" + "\n".join(stale))
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            checks_completed = False
+            findings.append(f"CLAUDE_CONFIG_DIR profile check failed: {exc}")
+
     try:
         rep = subprocess.run(
             [os.path.join(claude_dir, "scripts", "delegation-report"), "--days", "7"],

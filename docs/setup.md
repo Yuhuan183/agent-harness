@@ -173,6 +173,29 @@ weekly integrity 都會驗.
   確認 git diff, 再 sync 並開新 session. 只改 `~/.claude` 會被 weekly integrity 視為相對
   Git source 的 drift.
 
+### Orca profile (`CLAUDE_CONFIG_DIR`)
+
+在 Orca 開的 session, `CLAUDE_CONFIG_DIR` 指向 Orca 為帳號建的 profile
+(`~/Library/Application Support/orca/claude-profiles/<帳號>/home`). Claude Code 從這裡讀
+`settings.json` 與 `CLAUDE.md`, 不讀 `~/.claude`. Orca 準備 profile 時這樣處理 `~/.claude`
+(依 Orca 1.4.310 的程式碼, 2026-12-16 讀, 沒有實際觸發觀察):
+
+- 目錄 (`hooks`, `skills`, `agents` 等) 以 symlink 連進 profile, 部署後立刻生效.
+- `CLAUDE.md` 寫成一行 `@~/.claude/CLAUDE.md`, 契約也跟著部署走.
+- `settings.json` 是另一份檔案. Orca 逐鍵比對 `~/.claude/settings.json` 與上次同步時記下的
+  雜湊, 雜湊存在 `settings-sync.json` (profile 上一層). 只有 `~/.claude` 改過的鍵會蓋進 profile.
+  在 Orca session 裡用 `/config` 或 `/model` 改的值只寫進 profile, 不會回到 `~/.claude`.
+- 其他檔案 (`README.md`, `RTK.md`, `model-routing.toml`) 複製一份. Harness 不讀這些複本:
+  除了 `weekly-integrity`, 沒有程式讀 `CLAUDE_CONFIG_DIR`; resolver 從自己的位置找
+  `model-routing.toml`, 經過 `scripts` 的 symlink 解析回 `~/.claude`.
+
+依程式碼, Orca 只在開新的 terminal 或啟動 agent 時準備 profile. 在已開啟的 terminal 裡重開
+`claude` 不會觸發, 這點有觀察: 2026-12-16 重開 session 後, profile 裡的 `README.md` 仍停在
+11-11 版. 所以
+`sync.sh --apply` 改了 `settings.json` 之後, 要開新的 Orca terminal, 新的 hooks 與權限才會進
+profile. `CLAUDE_CONFIG_DIR` 指向 `~/.claude` 以外時, `weekly-integrity` 會檢查兩件事:
+profile 中 `settings.json` 是否含有 repo 宣告的設定, profile 中各目錄是否連到 `~/.claude`.
+
 ## 專案層: 給另一個 repo 一份事實包
 
 全域部署管的是**你**: 角色, 派工, 驗證, 閘, 全部住在 HOME. 專案層管的是**某個 repo**: 它怎麼跑測試, 真相源在哪, 有什麼陷阱. 路線與階段在[專案層計畫](../main/project/README.md#已定的決定) (2026-09-11 結案); 這裡只講怎麼用.

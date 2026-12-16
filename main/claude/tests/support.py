@@ -56,6 +56,12 @@ GIT_HOOK_ENV = (
 for _name in GIT_HOOK_ENV:
     os.environ.pop(_name, None)
 
+# The same for the Claude config directory. A suite started inside an Orca
+# session inherits the developer's profile, and weekly-integrity would compare
+# that real profile with each scratch HOME (2026-12-16). Tests that need a
+# profile set their own.
+os.environ.pop("CLAUDE_CONFIG_DIR", None)
+
 # Send every denial this suite provokes somewhere that is not the developer's
 # machine. The same argument as the scrub above, one layer over: these tests run
 # the fail-closed gates for real, so they produce real denial rows, and
