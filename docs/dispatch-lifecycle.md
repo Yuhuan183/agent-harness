@@ -86,8 +86,10 @@ resolver 解出的 pin; 同一家族才記 `transcript-verified`. route 只寫�
 哪一代由 CLI 決定. 實際跑的 id 另記在 `observed_model` (2026-09-30 起). 家族對不上就是路由
 違規, 照樣拒絕. 一份 transcript 出現兩個 model, 就什麼都不背書. effort 在 Claude 沒有
 provider 記錄, 所以紀錄裡的 effort 是 pin 背書, 不是實測; `check-pins` 確認 pin 與 profile
-一致. 派工時用 Agent 的 `effort` 參數覆寫, 紀錄就會和實際不符, 所以 `provider-routing`
-要求除了刻意抽樣以外不要覆寫.
+一致. 派工時用 Agent 的 `effort` 參數覆寫, Claude Code 會把它寫進 subagent 的 `meta.json`.
+pending hook 讀出它, `experience-log` 就記這個值而不是 pin, 手打的 `--effort` 和它不符就拒絕
+(2026-12-16 起; 之前覆寫會被記成 pin). 這仍是請求的紀錄, 不是實測. `provider-routing` 照樣要求
+除了刻意抽樣以外不要覆寫.
 
 ## 三條派工規則, 一條擋得住, 兩條擋不住
 

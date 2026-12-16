@@ -101,7 +101,9 @@ def subagent_telemetry(transcript_path, agent_id):
     Claude's own account of the route it ran — the Claude-side counterpart of
     a Codex rollout's `thread_settings_applied`, and the only route evidence on
     this side that does not come from the dispatcher. Effort has no such
-    record: on Claude it is the frontmatter pin, not a provider-reported fact.
+    record. It is the frontmatter pin, unless the call itself set one: Claude
+    Code then writes it to the subagent's meta.json, read below. That is the
+    client's record of the request, not a provider-reported fact.
     """
     base = transcript_path[:-6] if transcript_path.endswith(".jsonl") else transcript_path
     path = os.path.join(base, "subagents", f"agent-{agent_id}.jsonl")
@@ -130,6 +132,16 @@ def subagent_telemetry(transcript_path, agent_id):
         values = [usage.get(source) for usage in per_message.values()]
         if any(isinstance(value, int) for value in values):
             totals[target] = sum(value for value in values if isinstance(value, int))
+    try:
+        # Undocumented file. Observed on 2.1.347: `effort` is present only when
+        # the Agent call set one (3 of 270 files), so its absence means the pin.
+        meta = os.path.join(base, "subagents", f"agent-{agent_id}.meta.json")
+        with open(meta, encoding="utf-8") as f:
+            requested = json.load(f).get("effort")
+        if isinstance(requested, str) and requested:
+            totals["requested_effort"] = requested
+    except (OSError, ValueError, AttributeError):
+        pass
     if len(models) == 1:
         totals["observed_model"] = models.pop()
     elif len(models) > 1:

@@ -18,6 +18,7 @@
 | route cell 達樣本門檻 | 任一 role × task-class 格內有兩個 `model/effort` 都累積到 `min_samples = 10` | 2026-09-14 起比較軸從 provider 換成 tier (Codex 退場); 達標的格由 `revision_policy` 接手, 其餘維持探索 |
 | 訊息固定的閘要不要衰減 (2026-12-15 登記) | `scripts/denial-report.py` 顯示, 還沒接上衰減的閘裡, 有一個訊息固定的閘連續攔截超過 3 次. 2026-12-15 這些閘最長只有 3 次 | 替那個閘接上 `denial_log.FULL_DENIALS` 的衰減, 做法照 [hook-system](../hook-system.md) 的拒絕訊息衰減一節 |
 | `/doc-drift` 的第一次使用者叫用 (2026-12-15 登記) | 使用者第一次打 `/doc-drift` | 確認 wrapper 載入了共用本文, 而且報告沒有修改任何檔案; 然後把 `scripts/deployment-verification.tsv` 的 `.claude/skills/doc-drift` 列改成這次觀察 |
+| 派工覆寫 effort 的第一筆紀錄 (2026-12-16 登記) | 部署後第一次帶 `effort` 參數的 Agent 呼叫 | 確認 pending stub 有 `requested_effort`, ledger 那列的 effort 是覆寫的值. 沒有的話, 表示 SubagentStop 時 `meta.json` 還沒有這個鍵, 改在 SubagentStart 讀 |
 | `verifier-quota` 的移除條件到期 (2026-12-15 登記) | `~/.claude/telemetry/delegation.jsonl` 裡 `agent_type` 為 `verifier` 的 `SubagentStart` 列, 自 2026-08-20 起累積到 10 列. 2026-12-15 時 8 列, 預計 2027-01 前後 | 照 [hook-system](../hook-system.md) 推翻條件裡 `verifier-quota` 那一條判斷, 並向使用者確認期間內沒有設過覆寫變數 |
 
 ## 三之六, 成本儀器剩下的接線: 卡在歸因, 不是計算 (2026-08-31)

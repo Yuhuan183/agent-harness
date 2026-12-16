@@ -1481,12 +1481,16 @@ class ClaudeRouteEvidenceTests(unittest.TestCase):
     HOOK = ROOT / "main/claude/hooks/experience-pending.py"
     LOG = ROOT / "main/.agents/skills/experience-ledger/scripts/experience-log"
 
-    def _stage(self, temp: Path, models: list[str | None]) -> dict:
+    def _stage(self, temp: Path, models: list[str | None],
+               meta: dict | None = None) -> dict:
         """Run the hook over a synthetic Claude dispatch; return its stub."""
         now = datetime.now(timezone.utc)
         transcript = temp / "session.jsonl"
         subagents = temp / "session" / "subagents"
         subagents.mkdir(parents=True)
+        if meta is not None:
+            (subagents / "agent-a1.meta.json").write_text(
+                json.dumps(meta), encoding="utf-8")
         rows = []
         for index, model in enumerate(models):
             message = {"id": f"msg_{index}", "role": "assistant",
@@ -1648,6 +1652,43 @@ class ClaudeRouteEvidenceTests(unittest.TestCase):
             stub = self._stage(Path(temp_dir),
                                ["claude-sonnet-5", "<synthetic>", None])
             self.assertEqual(stub["observed_model"], "claude-sonnet-5")
+
+
+    def test_an_invocation_effort_is_logged_instead_of_the_pin(self) -> None:
+        # 2026-12-15: an Explore sample launched with `effort: medium` was
+        # logged at the pin's `low`, because the resolver fills effort from the
+        # pin and nothing else on the Claude side named it. Claude Code records
+        # an invocation-level effort in the subagent's meta.json.
+        meta = {"agentType": "Explore", "model": "sonnet", "effort": "medium"}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp = Path(temp_dir)
+            stub = self._stage(temp, ["claude-haiku-5-5"], meta=meta)
+            self.assertEqual(stub["requested_effort"], "medium")
+            result = self._log()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            record = self._record(temp)
+            self.assertEqual(record["effort"], "medium")
+            self.assertEqual(record["route_source"], "transcript-verified")
+
+    def test_a_typed_effort_that_contradicts_the_invocation_is_refused(self) -> None:
+        meta = {"agentType": "Explore", "effort": "medium"}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            self._stage(Path(temp_dir), ["claude-haiku-5-5"], meta=meta)
+            result = self._log("--effort", "low")
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn("contradicts the effort Claude Code recorded",
+                          result.stderr)
+
+    def test_without_an_invocation_effort_the_pin_still_fills_it(self) -> None:
+        for meta in (None, {"agentType": "Explore", "model": "haiku"},
+                     {"agentType": "Explore", "effort": 3}):
+            with self.subTest(meta=meta), tempfile.TemporaryDirectory() as temp_dir:
+                temp = Path(temp_dir)
+                stub = self._stage(temp, ["claude-haiku-5-5"], meta=meta)
+                self.assertNotIn("requested_effort", stub)
+                result = self._log()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self._record(temp)["effort"], "low")
 
 
 class NativeCodexStagingTests(unittest.TestCase):

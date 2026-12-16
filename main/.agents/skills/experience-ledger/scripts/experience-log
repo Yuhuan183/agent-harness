@@ -402,7 +402,8 @@ def main() -> int:
     parser.add_argument("--telemetry-warning", default=None,
                         help="machine-generated telemetry limitation")
     parser.add_argument("--now", default=None, help="ISO timestamp override (tests)")
-    parser.set_defaults(observed_model=None, observed_effort=None)
+    parser.set_defaults(observed_model=None, observed_effort=None,
+                        requested_effort=None)
     args = parser.parse_args()
 
     stub = None
@@ -466,6 +467,11 @@ def main() -> int:
         for field in ("observed_model", "observed_effort"):
             if stub.get(field):
                 setattr(args, field, stub[field])
+        # The effort the Agent call set, from Claude Code's meta.json. Also
+        # evidence-only: a typed --effort is checked against it, never the
+        # other way round.
+        if isinstance(stub.get("requested_effort"), str):
+            args.requested_effort = stub["requested_effort"]
     args.role = LEGACY_ROLE_ALIASES.get(args.role, args.role)
     if args.role is None or args.provider is None:
         parser.error("--role and --provider are required (or resolvable via --from-pending)")
@@ -510,6 +516,16 @@ def main() -> int:
     # caller from typing a route it did not get, so an unchecked claim would
     # enter the ledger tagged `explicit` — a word about how the value was
     # supplied, not how well it is attested. Compare first, then tag.
+    if args.requested_effort:
+        # Checked before the resolver runs, because the resolver only knows the
+        # pin: a deliberate second-rung sample (`effort: medium` on a `low`
+        # pin) was logged at the pin's effort (2026-12-15).
+        if args.effort is not None and args.effort != args.requested_effort:
+            parser.error(
+                f"--effort {args.effort!r} contradicts the effort Claude Code "
+                f"recorded for this Agent call ({args.requested_effort!r}); "
+                "drop --effort or fix the claim")
+        args.effort = args.requested_effort
     resolver_filled = False
     if args.provider == "claude" and any(
             value is None for value in (args.profile, args.model, args.effort)):
@@ -574,8 +590,9 @@ def main() -> int:
             args.route_source = "rollout-verified"
         elif args.observed_model:
             # Claude names the model on every assistant turn but records no
-            # effort, so the attested half is the half an alias upgrade would
-            # silently change; effort is the pin check-pins already holds.
+            # applied effort, so the attested half is the half an alias upgrade
+            # would silently change. Effort is the pin check-pins holds, or the
+            # effort the Agent call set, from Claude Code's meta.json.
             args.route_source = "transcript-verified"
         elif resolver_filled:
             # Pins name aliases and the resolver maps them to concrete ids, so
