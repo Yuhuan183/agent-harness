@@ -28,9 +28,9 @@ Own model/role selection and verifier eligibility. Do not choose dispatch shape 
 | `plan-verifier` | A material Plan warrants a fresh Opus challenge |
 | `verifier` | A completed claim matches an independent-verifier trigger (below) |
 | `security-reviewer` / `security-executor` | Security review (read-only) / approved security implementation |
-| `general-purpose` | A review must run commands, or a document reader test (`doc-drift/references/reader-test.md`). Its report is review evidence, never a verifier verdict; read-only by brief only |
+| `general-purpose` | A review must run commands, a `security-audit` reviewer, or a document reader test (`doc-drift/references/reader-test.md`). Its report is review evidence, never a verifier verdict; read-only by brief only |
 
-Named Claude roles own model and effort in frontmatter; omit invocation-level `model` and `effort` except to sample a second rung deliberately. The ledger records the pin's effort unless the call set one. Security keeps its capability split: review is read-only; implementation starts only from an approved contract. Named-role presets never include Fable. Independent read-only perspectives may run in parallel, but implementation has one writer — never two writers on the same artifacts.
+Named Claude roles own model and effort in frontmatter; omit invocation-level `model` and `effort` except to sample a second rung deliberately. The ledger records the pin's effort unless the call set one. Security keeps its capability split; [references/security-routing.md](references/security-routing.md) routes it, `security-audit` included. Named-role presets never include Fable. Independent read-only perspectives may run in parallel, but implementation has one writer — never two writers on the same artifacts.
 
 ## Route evidence and experience
 
