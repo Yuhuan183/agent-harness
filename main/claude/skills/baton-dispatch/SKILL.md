@@ -12,7 +12,7 @@ Apply the resident dispatch brake, then choose the smallest reliable shape. This
 
 ## Cost test
 
-A high-tier pinned agent (Opus/high) costs about as much as the main session, so delegation saves no compute. Briefing, context reconstruction, collection, and quality-check are pure overhead in both tokens and wall-clock. Delegate only when at least one payoff clearly exceeds that overhead:
+A pinned agent on main's own tier costs about as much as main, so delegation saves no compute. Briefing, context reconstruction, collection, and quality-check are pure overhead in both tokens and wall-clock. Delegate only when at least one payoff clearly exceeds that overhead:
 
 1. **Parallelism** — two or more genuinely independent workstreams where wall-clock matters.
 2. **Context protection** — bulky reads or noisy output would pollute the main window that later judgment still needs.
@@ -45,7 +45,7 @@ Keep the three routing dimensions separate: **role** defines authority and tools
 
 The approved Plan or release slice is a hard boundary. Agents may report adjacent opportunities but must stop before adding a domain, table, API, service, deployment responsibility, or materially larger file/schema surface.
 
-Claude no-write roles cannot execute Bash. So independent verification that depends on running something has no leaf route. The leaf names the missing check, and main runs it as intermediate evidence.
+Claude no-write roles cannot execute Bash. So a verifier verdict that depends on an executed check has no leaf route (see `provider-routing`). The leaf names the missing check, and main runs it as intermediate evidence.
 
 ## Gate placement and Plan convergence
 

@@ -22,13 +22,13 @@
           "words": 102
         },
         {
-          "bytes": 8439,
-          "file_bytes": 8903,
-          "file_sha256": "079e70f7639d47ce414e99a64b183b0da33dd1f315d01c6d565367bfb1747f14",
+          "bytes": 8443,
+          "file_bytes": 8907,
+          "file_sha256": "ff1faa32505e598d0b8a1ef5a8c9684d778824a66c288b6911cbf92eb56995a2",
           "kind": "skill-body",
           "path": "main/claude/skills/baton-dispatch/SKILL.md",
-          "sha256": "ae834a49f26408a0c9addc49aa0e7ce2a6a8a71a0743ca359fbd2cc8a30f0914",
-          "words": 1191
+          "sha256": "1670414a773ac95c30982817107707089caa7e5cbda62e19ecdeb4027aad284e",
+          "words": 1195
         },
         {
           "bytes": 265,
@@ -58,13 +58,13 @@
           "words": 1176
         },
         {
-          "bytes": 4779,
-          "file_bytes": 5252,
-          "file_sha256": "356a6dbf4af12b318daa26bd5f6d8443146746529be9ad6bf9cacb06f74922c1",
+          "bytes": 4841,
+          "file_bytes": 5314,
+          "file_sha256": "2b2eb0d62b3962523969cafd3139aaba74ff8d78c33f7c4da45ef4b12a14aa86",
           "kind": "skill-body",
           "path": "main/claude/skills/experience-ledger/SKILL.md",
-          "sha256": "eeb2f39278d0204b43e28d4a5872e7674de89718c59e34e4d303a91065a6b9a5",
-          "words": 646
+          "sha256": "949b8941328f7843496f0e42dacbd1e8c62b8e88e52df7d74c868d2b1fc11f7f",
+          "words": 658
         },
         {
           "bytes": 247,
@@ -123,15 +123,15 @@
       ],
       "resident": [
         {
-          "bytes": 3583,
+          "bytes": 3582,
           "path": "main/claude/CLAUDE.contract.md",
-          "sha256": "014c15b1374a32bd828a01b06eb52316ae6d5c29fcf510b887c23f7c13758030",
-          "words": 537
+          "sha256": "acee137eb6e5bf040ecc581f2698ca923c7274e1a0ed31057def9efd9e43d772",
+          "words": 538
         },
         {
           "bytes": 427,
-          "file_bytes": 8903,
-          "file_sha256": "079e70f7639d47ce414e99a64b183b0da33dd1f315d01c6d565367bfb1747f14",
+          "file_bytes": 8907,
+          "file_sha256": "ff1faa32505e598d0b8a1ef5a8c9684d778824a66c288b6911cbf92eb56995a2",
           "kind": "skill-metadata",
           "path": "main/claude/skills/baton-dispatch/SKILL.md",
           "sha256": "744404031597ca6b46e6fff61aac5979c31580ae5522fd0df5b58e79069de6b9",
@@ -157,8 +157,8 @@
         },
         {
           "bytes": 436,
-          "file_bytes": 5252,
-          "file_sha256": "356a6dbf4af12b318daa26bd5f6d8443146746529be9ad6bf9cacb06f74922c1",
+          "file_bytes": 5314,
+          "file_sha256": "2b2eb0d62b3962523969cafd3139aaba74ff8d78c33f7c4da45ef4b12a14aa86",
           "kind": "skill-metadata",
           "path": "main/claude/skills/experience-ledger/SKILL.md",
           "sha256": "0c553dcc850dad2e0a3cdbe726aac72c5e9e3ec047410748ec4e9cd0d4938ea5",
@@ -256,8 +256,8 @@
         },
         {
           "bytes": 146,
-          "file_bytes": 1970,
-          "file_sha256": "8c1f4b11e6aef539e598ddddcd30bc36f9341165586350b177f9228a539c2b91",
+          "file_bytes": 1953,
+          "file_sha256": "3e913e421edc9e5bdcb4e5c25e1ac75e3a73bbe4517752b4a259c873bed60ae7",
           "kind": "role-metadata",
           "path": "main/claude/agents/verifier.md",
           "sha256": "9a2c5e284480c714e4c71665476ea086e656ebaa1b19bb4457eee0173bff80a5",
@@ -315,12 +315,12 @@
           "words": 394
         },
         {
-          "bytes": 1725,
-          "file_bytes": 1970,
-          "file_sha256": "8c1f4b11e6aef539e598ddddcd30bc36f9341165586350b177f9228a539c2b91",
+          "bytes": 1708,
+          "file_bytes": 1953,
+          "file_sha256": "3e913e421edc9e5bdcb4e5c25e1ac75e3a73bbe4517752b4a259c873bed60ae7",
           "path": "main/claude/agents/verifier.md",
-          "sha256": "f12941c6e8ecc5074eddcd49b284499ff22f6d4a62e9e33b7e126bca4166f651",
-          "words": 253
+          "sha256": "243a327cb9fba03680f5f69c22c0654727cf7bdc63c126be4427e5d1961769a6",
+          "words": 251
         },
         {
           "bytes": 2211,
@@ -337,19 +337,19 @@
   "totals": {
     "claude": {
       "dispatch": {
-        "bytes": 47466,
-        "payload_sha256": "65a4449241144c06c7c094ccf904113f980632f9c2719f43446eca309e4c1671",
-        "words": 8186
+        "bytes": 47532,
+        "payload_sha256": "1df0f40c9b7a6486acece8d185e0df186db461fad16624a8af12686e66ce1d29",
+        "words": 8202
       },
       "resident": {
-        "bytes": 9159,
-        "payload_sha256": "2bb0047baa74c9a38d8df2fcf7082c53342c9dea371f213990c311eadefec4ed",
-        "words": 1606
+        "bytes": 9158,
+        "payload_sha256": "563e70873c79963b941a4f96ae402d45090c4f88cfffbd1606dde0ded73c7f88",
+        "words": 1607
       },
       "roles": {
-        "bytes": 10714,
-        "payload_sha256": "3f5fc40b05810ef459eb1aa8ef3f148707978e7d663575cf69a235679d9e7cc6",
-        "words": 1604
+        "bytes": 10697,
+        "payload_sha256": "c97438a8b3c3ead35c2a88725763d75e13f294b8e2452a24a658cc131d7a0462",
+        "words": 1602
       }
     }
   },

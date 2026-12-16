@@ -39,8 +39,9 @@ and session automatically; a native Claude dispatch then only needs its outcome:
 - **Route flags are not yours to type.** Omit `--profile/--model/--effort`.
   Exception: `general-purpose` has no resolver route, so its `review` record
   needs `--profile <active>`, plus `--effort inherit` if the call set no effort.
-  The model comes from the dispatch's own transcript and the rest from the
-  resolver, with the tag `route_source: transcript-verified`. Only
+  The model comes from the dispatch's own transcript. Effort comes from the
+  Agent call if it set one, else the pin. The resolver fills the rest, with
+  the tag `route_source: transcript-verified`. Only
   provider-attested tiers may drive a route change, so a typed route cannot
   make a record count. With no staged evidence, the resolver's fill carries
   `resolver-assumed` and a hand-typed route carries `explicit`; neither enters
