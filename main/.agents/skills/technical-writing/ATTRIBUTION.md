@@ -14,3 +14,8 @@ here; the zh-TW rules are local adaptations because STE covers English only.
 sentence. A Fable 5.2 trial used a neutral brief. Without the Replies section,
 the one-fact rule split cause and result into two sentences; with it, they
 stayed joined.
+
+**Local change (2026-12-28)**: chat replies left the scope, so the Replies
+section was removed. The contract keeps the rule against splitting a
+because/so chain. The Claude Opus 5.6 prompting guidance says that a controlled
+language for all writing makes the prose stiff. No local trial tested this.

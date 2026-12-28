@@ -1,16 +1,17 @@
 ---
 name: technical-writing
 description: |
-  House rules for non-creative text in English or zh-TW: specs, docs, work documents, runtime files, briefs, commit messages, code comments, and technical replies. Use before you write or review such text.
-  觸發：寫或審規格、文件、工作文件、技術回覆、commit、註解；「照規範寫」「STE」「這份文件好讀嗎」。
-  不觸發：行銷文案、社群貼文、故事等創意文字（用 readable-zh-tw）。
+  House rules for non-creative text in English or zh-TW: specs, docs, work documents, runtime files, briefs, commit messages, and code comments. Use before you write or review such text.
+  觸發：寫或審規格、文件、工作文件、commit、註解；「照規範寫」「STE」「這份文件好讀嗎」。
+  不觸發：對話回覆，以及行銷文案、社群貼文、故事等創意文字（用 readable-zh-tw）。
 ---
 
 # Technical Writing
 
 This skill sets controlled-language rules for non-creative text. The rules adapt
 the concepts of ASD-STE100 Simplified Technical English. Creative text, such as
-marketing copy and social posts, is out of scope: use `readable-zh-tw` for it.
+marketing copy and social posts, and chat replies are out of scope: use
+`readable-zh-tw` for them.
 
 ## Structure
 
@@ -61,11 +62,6 @@ STE has no Chinese dictionary, so these rules carry its concepts to Chinese.
 - Do not chain three or more 的 modifiers in one sentence. Split the sentence.
 - Taiwan terms, punctuation, and the removal of AI patterns follow
   `readable-zh-tw`.
-
-## Replies
-
-In a chat reply, keep a cause and its result, or a rule and its exception, in
-one sentence.
 
 ## Glossary
 

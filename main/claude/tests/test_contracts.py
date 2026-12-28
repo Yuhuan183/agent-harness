@@ -408,7 +408,7 @@ class ClaudeContractTests(unittest.TestCase):
         skill = read(".claude/skills/provider-routing/SKILL.md")
         for phrase in (
             "omit invocation-level `model`",
-            "H** = Opus/high or Fable/low",
+            "H** = Opus at medium\u2013high or Fable/low",
             "X** = Opus/high or Fable at medium\u2013xhigh",
             "never two writers on the same artifacts",
             "Security keeps its capability split",

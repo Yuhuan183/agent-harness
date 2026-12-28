@@ -75,7 +75,7 @@ description = "Meet every quality floor, then balance capability, speed, cost, a
 [profiles.balanced.roles.main]
 model = "user_selected"
 effort = "user_selected"
-reason = "The user owns the main-session model and effort; H = Opus/high or Fable/low, X = Opus/high or Fable medium-xhigh."
+reason = "The user owns the main-session model and effort; H = Opus medium-high or Fable/low, X = Opus/high or Fable medium-xhigh."
 
 [profiles.balanced.roles.explore]
 model = "claude-haiku"

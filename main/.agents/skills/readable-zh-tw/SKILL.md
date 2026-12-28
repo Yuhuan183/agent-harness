@@ -34,9 +34,10 @@ license: MIT
 
 ## 直出：一次寫對
 
-非創意文字（規格、文件、工作文件、技術回覆、註解）的結構與句子規則以 `technical-writing`
-為準。本 skill 在那之上管台灣用語、標點與去 AI 痕跡，技術文檔另見
-[technical-docs.md](references/technical-docs.md)。創意文案的結構照下面各節。
+非創意的書面文字（規格、文件、工作文件、註解）的結構與句子規則以 `technical-writing`
+為準。對話回覆不套用那些規則，結構照下面各節。本 skill 在兩者之上管台灣用語、標點與
+去 AI 痕跡，技術文檔另見 [technical-docs.md](references/technical-docs.md)。創意文案的
+結構也照下面各節。
 
 ### 1. 結論先行
 

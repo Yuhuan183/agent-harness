@@ -56,9 +56,9 @@ Capture and review reusable skill-improvement observations. Invoke after skill-a
 
 ## technical-writing
 
-House rules for non-creative text in English or zh-TW: specs, docs, work documents, runtime files, briefs, commit messages, code comments, and technical replies. Use before you write or review such text.
-觸發：寫或審規格、文件、工作文件、技術回覆、commit、註解；「照規範寫」「STE」「這份文件好讀嗎」。
-不觸發：行銷文案、社群貼文、故事等創意文字（用 readable-zh-tw）。
+House rules for non-creative text in English or zh-TW: specs, docs, work documents, runtime files, briefs, commit messages, and code comments. Use before you write or review such text.
+觸發：寫或審規格、文件、工作文件、commit、註解；「照規範寫」「STE」「這份文件好讀嗎」。
+不觸發：對話回覆，以及行銷文案、社群貼文、故事等創意文字（用 readable-zh-tw）。
 
 ## test-first-change
 

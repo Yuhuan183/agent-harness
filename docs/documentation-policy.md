@@ -6,7 +6,7 @@
 ## 範圍
 
 方針適用於所有非創意文字: 規格, 設計文件, 說明文件, 操作文件, README 和紀錄. runtime 檔, brief,
-commit 和註解也適用. 行銷文案和社群貼文是創意文字, 改用 `readable-zh-tw`.
+commit 和註解也適用. 行銷文案和社群貼文是創意文字, 和對話回覆一樣改用 `readable-zh-tw`.
 
 規則不限於本 repo. agent 在別的專案或 Lark 上寫工作規格時, 載入 `technical-writing` 就會套用
 同一份規則.
@@ -17,7 +17,7 @@ commit 和註解也適用. 行銷文案和社群貼文是創意文字, 改用 `r
 |---|---|---|
 | 1. 文件類型 | 文件屬於哪一型, 要有哪些章節, 章節順序 | [document-types](../main/.agents/skills/technical-writing/references/document-types.md) |
 | 2. 結構 | 結論先行, 一段一個主題, 列表的用法, 警告的位置 | [technical-writing](../main/.agents/skills/technical-writing/SKILL.md) 的 Structure |
-| 3. 句子 | 一句一件事, 條件在前, 主動語態, 規範詞, 句長; 對話回覆的因果鏈不拆句 | technical-writing 的 Sentences, English, zh-TW, Replies |
+| 3. 句子 | 一句一件事, 條件在前, 主動語態, 規範詞, 句長; 對話回覆不套用 | technical-writing 的 Sentences, English, zh-TW |
 | 4. 術語 | 一個概念只用一個詞 | [glossary.tsv](glossary.tsv) |
 | 5. 數值與參數 | 每個數字只有一個出處, 一個量只用一種單位 | technical-writing 的 Structure, 規格另看 document-types 的 Parameters |
 | 6. 圖 | 什麼問題用什麼圖, 圖後要接文字 | [diagrams](../main/.agents/skills/technical-writing/references/diagrams.md) 與維護規則 10 |

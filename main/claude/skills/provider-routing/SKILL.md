@@ -13,7 +13,7 @@ Own model/role selection and verifier eligibility. Do not choose dispatch shape 
 ## Model profiles
 
 - The user owns the main-session model and effort through the session selector; tracked settings pin neither. Never switch silently.
-- Reference profiles: **H** = Opus/high or Fable/low; **X** = Opus/high or Fable at medium–xhigh. Named roles run at high or lower. Only a Fable main session under X may raise effort to xhigh.
+- Reference profiles: **H** = Opus at medium–high or Fable/low; **X** = Opus/high or Fable at medium–xhigh. Named roles run at high or lower. Only a Fable main session under X may raise effort to xhigh.
 - Treat model names as dated operational references, not guarantees. External indices are priors only: prefer the task-relevant model + harness + setting result, then update it with local outcomes.
 - Optimize cost per acceptable outcome, not raw token price. Include retries, review/rework, wall-clock, and failure risk. Until a tier reaches the configured sample floor, deliberately explore instead of naming a winner; once sampled, local ledger evidence overrides external priors.
 - Claude profiles are **deployment presets**, not per-dispatch routes. Every named role pins model and effort in frontmatter from `selection.default`. For a persistent change, run `main/claude/scripts/model-routing activate-profile --profile <name>` in the source checkout, review it, deploy with `scripts/sync.sh --apply`, then start a new session. The command updates all pins transactionally and `check-pins` verifies the preset. Editing only `~/.claude` is a temporary machine-local override that weekly integrity will report as source drift.
