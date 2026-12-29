@@ -52,10 +52,9 @@ A/B 的粒度.
   `resident-pool-report.py` 報出來的是**下界**, 不是總數. 它自己在輸出裡說這件事.
 - **靜態負載不是大頭.** 真正吃掉 window 的是動態流入 —— 大輸出, 探索 dump, 貼進來的
   日誌. 修剪常駐是必要的, 但它不是這一層最大的槓桿.
-- **wrapper skill 付兩次.** `task-observer` 與 `headroom-protocol` 是薄 wrapper 加共用
-  本體: wrapper 的描述常駐, 本體按需載入. 兩個檔都要有天花板, 只看一個會漏掉大的那半.
+- **wrapper skill 付兩次.** `headroom-protocol` 這類 skill 是薄 wrapper 加共用本體: wrapper 的描述常駐, 本體按需載入. 兩個檔都要有天花板, 只看一個會漏掉大的那半.
   例外是帶 `disable-model-invocation: true` 的 wrapper: 描述也不常駐, 要到 `/name` 才載入.
-  `task-observer` 自 2026-09-30 就是這樣.
+  `task-observer`, `doc-drift` 與 `evidence-ladder` 都是這樣.
 
 **要動它得先拿出什麼.** 動常駐要換算預算, 而且是三項密度指標一起看. 拉取層沒有字數
 預算, 只有一道數量級鬆閘, 逼近它的正解是拆檔或搬回真正的 owner, 不是調高常數.

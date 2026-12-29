@@ -255,16 +255,16 @@ def deployed_skill_files() -> set[str]:
     same body twice - and that, not the provider count, is what this has to keep
     getting right.
 
-    A wrapper-backed skill contributes two files, not one. Six of the shared
+    A wrapper-backed skill contributes two files, not one. Five of the shared
     skills are whole-directory symlinks, so the `.claude/` path *is* the shared
-    body; three others (headroom-protocol, task-observer, doc-drift since
-    2026-12-15) carry a thin `SKILL.md` of their own and reach the body
-    through `shared-instructions.md`. Those bodies were budgeted through the Codex
-    bundle's copy of the same file until 2026-09-14, and deleting that bundle
-    took their only ceiling with it - 794 and 226 words left unratcheted, which
-    is the 2026-07-30 failure this set exists to prevent, committed again by the
-    same route. Derived from the tree rather than listed, so a third wrapper
-    cannot repeat it.
+    body; four others (headroom-protocol, task-observer, doc-drift since
+    2026-12-15, evidence-ladder since 2026-12-29) carry a thin `SKILL.md` of
+    their own and reach the body through `shared-instructions.md`. Two of those
+    bodies were budgeted through the Codex bundle's copy of the same file until
+    2026-09-14, and deleting that bundle took their only ceiling with it - 794
+    and 226 words left unratcheted, which is the 2026-07-30 failure this set
+    exists to prevent, committed again by the same route. Derived from the tree
+    rather than listed, so a new wrapper cannot repeat it.
     """
     found = set()
     for provider in ("claude",):

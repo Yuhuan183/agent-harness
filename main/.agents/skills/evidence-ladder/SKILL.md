@@ -48,7 +48,7 @@ Pick by what a wrong answer costs, not by what is convenient:
 - Absolute measured numbers headed for shipped docs → L5, or say which environment they came from.
 - A number in a `description` is read every load; put it at L5 or drop it, never merely cite it.
 
-## 3. Four hard rules
+## 3. Hard rules
 
 ### Non-circular reference frame
 

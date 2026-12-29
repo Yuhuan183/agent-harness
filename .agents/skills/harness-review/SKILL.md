@@ -43,7 +43,7 @@ scope rather than expected findings.
 
 Use authority in this order:
 
-1. The user's current request and active `AGENTS.md` instructions.
+1. The user's current request and active instruction files (`CLAUDE.md`, `AGENTS.md`).
 2. Repo source under `main/` and root scripts that implement behavior.
 3. `scripts/deployment-manifest.tsv` and `scripts/sync.sh` for deployable
    source, target, merge mode, preflight, and parity.

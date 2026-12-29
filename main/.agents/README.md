@@ -23,7 +23,7 @@
 | `skills/task-observer/` | 記錄與回顧 skill 改善觀察, 明確同意後才寫入; Claude 端自 2026-09-30 只能用 `/task-observer` 手動叫. append-only JSONL 帳本在 `~/.agents/telemetry/`, 不會自動修改 skill |
 | `skills/evidence-debugging/` | 共用 skill 本體: 以已跑過的重現做診斷, 診斷與修復是兩種授權 (蒸餾自上游, 見其 `ATTRIBUTION.md`); 同以 symlink 雙端引用 |
 | `skills/test-first-change/` | 共用 skill 本體: 先寫會紅的檢查再改行為, seam 必須抵達可觀察結果 (蒸餾自上游, 見其 `ATTRIBUTION.md`); 同以 symlink 雙端引用 |
-| `skills/evidence-ladder/` | 共用 skill 本體: 為一個主張挑最便宜而足夠的證據層級, 並擋掉循環論證, 未校準的儀器與換了環境的數字 (使用者自撰, `ATTRIBUTION.md` 記為自有); 同以 symlink 雙端引用 |
+| `skills/evidence-ladder/` | 共用 skill 本體: 為一個主張挑最便宜而足夠的證據層級, 並擋掉循環論證, 未校準的儀器與換了環境的數字 (使用者自撰, `ATTRIBUTION.md` 記為自有); Claude 端自 2026-12-29 只能用 `/evidence-ladder` 手動叫 |
 | `skills/doc-drift/` | 共用 skill 本體: 拿一份文件對照目前的程式碼, 只回報兩邊都有引用的差異, 不修改. 一次一份文件; 蒸餾自 EGM 的 drift report. `references/reader-test.md` 是改寫自 EGM comprehension reviewer 的讀者測試 |
 | `skills/technical-writing/` | 共用 skill 本體: 非創意文字的受控語言規則, 參照 ASD-STE100 的概念 (英文直接套用, 繁中改寫), 含術語表格式, 圖表選型與只回報的 `writing-lint`; 自有, 同以 symlink 雙端引用 |
 | `skills/INSTALLED.txt` | 本專案擁有並部署的共用 skill 清單; 同時界定 merge 時的管理範圍 |

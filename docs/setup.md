@@ -30,10 +30,10 @@ skill 源檔放 `main/claude/skills/` (部署為 `~/.claude/skills/`), 契約源
 
 共用 skill 原則上採 symlink 佈局: `main/claude/skills/<name>`
 連到 `../../.agents/skills/<name>`. 需要平台專用
-frontmatter 時使用薄 wrapper. 目前 Claude `task-observer` 以 wrapper 關掉模型自動啟動
-(自 2026-09-30, 只能用 `/task-observer` 叫), `headroom-protocol` 則以 wrapper 明確允許
+frontmatter 時使用薄 wrapper. 目前 Claude 的 `task-observer`, `doc-drift` 與 `evidence-ladder`
+以 wrapper 關掉模型自動啟動, 只能用 `/<name>` 叫. `headroom-protocol` 則以 wrapper 明確允許
 agent 依資料大小與用途自行判斷.
-兩者的內文與資源仍以 symlink 連回共用來源. `$HOME` 下三個目錄平級, 與專案同構, 因此
+這四支的內文與資源仍以 symlink 連回共用來源. `$HOME` 下三個目錄平級, 與專案同構, 因此
 相對 symlink 原樣複製後仍成立 (與 lark 套件既有機制一致).
 `main/.agents/skills/INSTALLED.txt` 只列本專案擁有的共用 skill. 部署時會精確同步這些
 skill 與清單本身, 但保留 `~/.agents/skills/` 中其他第三方 skill; weekly integrity 也只對
@@ -214,8 +214,8 @@ main/.agents/scripts/python3-run scripts/project-init.py <repo> --verify   # 0 �
 
 - 新 session 中全域 CLAUDE.md 只有三節短規則; `provider-routing`, `baton-dispatch`, 以及沒有被
   `skillOverrides` 關掉的 `headroom-protocol`, 出現在可用 skill 清單且能按需載入.
-- `headroom-protocol`, `task-observer` 與 `doc-drift` 是平台 wrapper, 其共用內文與資源分別連回
-  `~/.agents/skills/<name>`. 後兩者只能用 `/<name>` 叫.
+- `headroom-protocol`, `task-observer`, `doc-drift` 與 `evidence-ladder` 是平台 wrapper, 其共用內文與
+  資源分別連回 `~/.agents/skills/<name>`. 後三者只能用 `/<name>` 叫.
 - 跑 2–3 個真實任務比對遵循度與 token (方法見 `contract-slimming.md` 的驗收段).
 - 「client 真的在讀這個目標」這項觀察記在 `scripts/deployment-verification.tsv`. manifest 每個
   目標一列, 帶觀察日, client 版本與觀察結果 (skill 出現在 session 的清單, hook 回 exit 2,

@@ -28,7 +28,10 @@ RESIDENT_CONTRACT_BUDGETS = {
     # the delegation and rtk clauses, and both lose their subject at this size -
     # the 540/540 defect `c143b72` fixed. 545 rather than 531 because a ceiling
     # with zero headroom is what forced that defect.
-    "claude": ContractBudget(".claude/CLAUDE.contract.md", 545, 16, 225, 0.15, 0.25),
+    #
+    # 545 -> 533 (2026-12-29): the user dropped the "ask once" half of that
+    # rule, so the words it bought go back. Measured 522 + ~2%.
+    "claude": ContractBudget(".claude/CLAUDE.contract.md", 533, 16, 225, 0.15, 0.25),
     # +10 (2026-08-03): the rtk clause gained the "a rewritten command may
     # report 0 matches without running" rule, and fitting it into 540 cost the
     # sentence its subject — "Authorization, approvals, and sandboxing ... may
@@ -140,7 +143,7 @@ class ClaudeContractTests(unittest.TestCase):
         ):
             self.assertIn(phrase, policy)
 
-    def test_the_coverage_rule_names_its_notches_and_its_exception(self) -> None:
+    def test_the_coverage_rule_keeps_its_irreversible_half(self) -> None:
         """Sampling is the failure that looks identical to its own success.
 
         A report that read three of forty files reads exactly like one that read
@@ -150,22 +153,21 @@ class ClaudeContractTests(unittest.TestCase):
         caused a wrong deletion and shipped it.
 
         The rule is resident rather than in a skill because the sampling has
-        already happened by the time anything would load one. What it must carry
-        is both halves: the three notches, so the user is choosing between named
-        costs rather than answering "thorough?", and the exception, which is the
-        half that keeps it cheap - precision is spent where a miss cannot be
-        undone instead of spread evenly. Asserted separately from the procedure
-        so that moving the procedure cannot quietly take the exception with it.
+        already happened by the time anything would load one. Until 2026-12-29
+        it also told the model to ask the user for one of three notches. The
+        user dropped that half: none of the 50 question dialogs in the session
+        logs since the rule landed on 2026-09-14 offered a notch, and 18 replay
+        runs had found no effect to measure. What stays is the half whose miss cannot be undone. The dial
+        itself still lives in `evidence-ladder`, for the user to run by hand.
         """
         policy = read(".claude/CLAUDE.contract.md")
-        for notch in ("`Sample`", "`One per category`", "`Every item`"):
-            self.assertIn(notch, policy, "the user needs named costs to choose between")
-        self.assertIn("irreversible", policy,
-                      "without the exception the dial governs the one case it must not")
+        self.assertRegex(
+            policy, r"irreversible action, inspect every item, never a sample",
+            "a sample must never decide what nobody can undo")
 
         # And the procedure has to stay reachable: a reference no section names
         # is a file nobody opens.
-        skill = read(".claude/skills/evidence-ladder/SKILL.md")
+        skill = read(".agents/skills/evidence-ladder/SKILL.md")
         self.assertIn("references/coverage.md", skill)
         coverage = read_repo(
             "main/.agents/skills/evidence-ladder/references/coverage.md")
@@ -740,7 +742,10 @@ class DocumentationBudgetTests(unittest.TestCase):
         # description users invoke in either language. The body absorbed only a
         # pointer and stayed inside its own ceiling (2023 of 2090), so this is
         # the only raise the change needed. Measured 949 and 548 + ~2%.
-        metadata_budgets = {"claude": 968}
+        #
+        # 968 -> 834 on 2026-12-29: `evidence-ladder` became manual-only, so
+        # its description is no longer resident. Measured 817 + ~2%.
+        metadata_budgets = {"claude": 834}
         # The widest legitimate description today is readable-zh-tw at 209: it
         # states its triggers twice, in zh-TW and English, because it is the
         # one skill invoked by users in either language.
@@ -1171,7 +1176,11 @@ class DocumentationBudgetTests(unittest.TestCase):
             # it costs nothing until read. What the body had to gain is the
             # sentence that makes it reachable, since a reference no section
             # names is a file nobody opens.
-            ".claude/skills/evidence-ladder/SKILL.md": 1315,
+            # The body moved behind a thin manual-only wrapper on 2026-12-29,
+            # with its ceiling unchanged.
+            ".agents/skills/evidence-ladder/SKILL.md": 1315,
+            # Wrapper measured 171 + ~5%.
+            ".claude/skills/evidence-ladder/SKILL.md": 180,
             # Added 2026-11-10: the house rules after ASD-STE100. Measured
             # 637 + ~2%.
             ".claude/skills/technical-writing/SKILL.md": 650,

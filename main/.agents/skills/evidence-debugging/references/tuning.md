@@ -87,10 +87,9 @@ uncertainty only where it could change the conclusion.
 
 ## Optional tooling
 
-`debug-issue`, the code-review graph, AST search and a browser all accelerate
-navigation, and none of them is evidence. Without any of them this skill still
-works from source, tests, logs and the smallest probe. Correctness never depends
-on any of them.
+AST search and a browser both accelerate navigation, and neither is evidence.
+Without them this skill still works from source, tests, logs and the smallest
+probe. Correctness never depends on either.
 
 ## Known asymmetry, first release
 

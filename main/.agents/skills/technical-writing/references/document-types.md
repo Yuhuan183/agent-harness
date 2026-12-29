@@ -106,8 +106,9 @@ reference. This section gives its shape. A report that shows a problem and its
 fix uses the same rules. Give it one card for each problem: the condition, the
 numbers before and after, and the change.
 
-The rules for numbers and causes are in the `evidence-ladder` skill,
-`references/comparison.md`. This section covers the page.
+The rules for numbers and causes are in
+[comparison.md](../../evidence-ladder/references/comparison.md). This section
+covers the page.
 
 ### Sections, in order
 
