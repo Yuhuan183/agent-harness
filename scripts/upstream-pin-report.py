@@ -87,8 +87,8 @@ AREAS = 4
 def parse_attributions(root: Path) -> list[dict]:
     """Every attribution that names a GitHub repository and a full commit.
 
-    One entry per (repo, sha): `task-observer` ships the identical file twice,
-    once per provider tree, and reporting the same upstream twice would read as
+    One entry per (repo, sha): a wrapper-backed skill ships the identical file
+    twice, once per tree, and reporting the same upstream twice would read as
     two upstreams.
     """
     found: dict[tuple[str, str], dict] = {}

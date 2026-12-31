@@ -54,7 +54,8 @@ ANSWERS = {
     "U13": "experience-ledger",
     "U14": "provider-routing",
     "U15": "headroom-protocol",
-    "U16": "task-observer",
+    # `task-observer` until it was retired on 2026-12-31.
+    "U16": "none",
     "U17": "experience-ledger",
     "U18": "none",
 }

@@ -3,7 +3,9 @@
 2026-09-05 從[蒸餾帳本](upstream-distillation-ledger.md)拆出來: 帳本過了 20,000 字的單一責任守衛
 (`test_the_human_tree_has_a_sprawl_guard_not_a_budget`), 而 rebelytics 四節是它裡面唯一自成一條線的
 主題. 四節**原樣搬**, 只把指回帳本的連結改成跨檔; 每輪全掃的讀數表 (08-28, 08-31, 09-05) 留在帳本.
-pin 與授權在 `main/.agents/skills/task-observer/ATTRIBUTION.md`; 落地排程在
+> 2026-12-31: `task-observer` 已退役, 這個上游也停止追蹤. 理由在 [landing-log](landing-log.md#2026-12-31-task-observer-退役).
+
+pin 與授權原本在 `task-observer` 的 `ATTRIBUTION.md`, 全文保留在 Git 歷史; 落地排程在
 [升級計畫 (已結案)](landing-log.md#2026-09-06-2026-09-升級計畫結案-2026-09-10-自升級計畫搬入); 等待在 [pending-evidence](../plans/pending-evidence.md).
 
 | 上游版本 | pin | 逐條在 |

@@ -200,7 +200,6 @@ class SharedSkillTests(unittest.TestCase):
                 "experience-ledger",
                 "headroom-protocol",
                 "readable-zh-tw",
-                "task-observer",
                 "technical-writing",
                 "test-first-change",
             ],

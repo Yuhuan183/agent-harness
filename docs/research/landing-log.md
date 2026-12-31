@@ -18,6 +18,20 @@
 本檔 2026-09 起, [`landing-log-2026-08.md`](landing-log-2026-08.md) 是 08-20 至 08-31,
 [`landing-log-earlier.md`](landing-log-earlier.md) 是 08-04 至 08-14.
 
+#### 2026-12-31 `task-observer` 退役
+
+`pending-evidence` 訂的回頭檢查日是 2026-12-29, 判準是手動叫用次數. 使用者同意退役.
+
+- **叫用次數:** `skillUsage` 只有 1 次, 最後一次是 2026-09-03. 改成只能手動叫 (09-30) 之後是 0 次.
+- **寫了沒有人讀:** 帳本只有兩則觀察, 都是 2026-10-13 用腳本寫入的. 其中一則寫了兩筆派工跑錯模型的
+  原因 (Agent 呼叫帶了 `model: opus`). 12-15 清理時, 那兩筆仍被記成「cause unknown」.
+- **兩則的處置:** `KeyError` 那則已由 `ba7de31` 修好. 換模型那則沒有修, 移到
+  [pending-evidence](../plans/pending-evidence.md).
+- **留下的東西:** `~/.agents/telemetry/skill-observations.jsonl` 不刪. 上游 rebelytics 移到
+  [不再追的來源](README.md#不再追的來源-2026-09-30-停).
+
+起因是比對 `poteto/noodle` (`82d2921`) 有沒有值得借的做法. 結論是沒有: 有用的做法這裡已經有了.
+
 #### 2026-12-15 harness 稽核: EGM 試跑, 世代對齊, 50 項文件問題
 
 起因是兩件事. 一是評估 EGM 能不能整合, 讀的是

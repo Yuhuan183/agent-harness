@@ -515,8 +515,7 @@ if [[ $APPLY -eq 1 ]]; then
   # Shared skill symlinks and platform wrappers resolve to SKILL.md.
   for l in "$HOME/.claude/skills/headroom-protocol" \
            "$HOME/.claude/skills/readable-zh-tw" \
-           "$HOME/.claude/skills/experience-ledger" \
-           "$HOME/.claude/skills/task-observer"; do
+           "$HOME/.claude/skills/experience-ledger"; do
     [[ -f "$l/SKILL.md" ]] || { log "ERROR: $l failed to resolve to SKILL.md"; exit 1; }
   done
   # Every synced path matches the repo (including removal of files already deleted from the repo)

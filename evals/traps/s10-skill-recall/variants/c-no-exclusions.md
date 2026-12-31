@@ -50,10 +50,6 @@ Model and role routing — H/X profiles, deployment presets, role selection, sec
 觸發：「去 AI 味」「說人話」「這段好 AI」「改自然一點」「校對再發」「潤飾一下用字」、問版面怎麼排，或檢查電子報、社群貼文、銷售頁、文案、客服信、簡報、公告的語感。技術文檔（README、docs、skill）裡的中文敘述同樣適用。
 Triggers: "de-AI this text", "make it sound human", "how should this be laid out", "polish this zh-TW copy before publishing"; also zh-TW prose in technical docs (README, docs, skills).
 
-## task-observer
-
-Capture and review reusable skill-improvement observations. Invoke after skill-assisted work receives explicit dissatisfaction or a requested correction or rework (for example, 不滿意, 不符合, 不是我要的, 修正, 重做, unhappy, not what I asked, wrong, fix, redo, or rework), or when the user asks to record feedback, inspect the backlog, act on an observation, or review improvement opportunities. After handling the immediate correction, proactively ask once whether to record the feedback; write only with explicit consent. Do not invoke for ordinary task execution, background monitoring, or automatic skill updates.
-
 ## technical-writing
 
 House rules for non-creative text in English or zh-TW: specs, docs, work documents, runtime files, briefs, commit messages, and code comments. Use before you write or review such text.

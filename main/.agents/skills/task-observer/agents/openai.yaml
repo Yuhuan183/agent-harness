@@ -1,6 +1,0 @@
-interface:
-  display_name: "Task Observer"
-  short_description: "Propose and record reusable skill feedback"
-  default_prompt: "Use $task-observer to capture a reusable skill or workflow improvement observation."
-policy:
-  allow_implicit_invocation: true

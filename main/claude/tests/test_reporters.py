@@ -258,7 +258,7 @@ class UpstreamPinReportTests(unittest.TestCase):
             for name, body in shapes.items():
                 (root / name).mkdir()
                 (root / name / "ATTRIBUTION.md").write_text(body, encoding="utf-8")
-            # the same upstream shipped twice, as task-observer really is
+            # the same upstream shipped twice, as a wrapper-backed skill is
             (root / "twin").mkdir()
             (root / "twin" / "ATTRIBUTION.md").write_text(shapes["b"], encoding="utf-8")
 

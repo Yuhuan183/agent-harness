@@ -1102,21 +1102,9 @@ class DocumentationBudgetTests(unittest.TestCase):
             # Claude's copies are thin pointers; Codex carries the procedure,
             # so the two sides of these two skills are genuinely different
             # files and get their own ceilings rather than a shared one.
-            # Thin wrappers: frontmatter plus a pointer to the shared body (128 and
-            # 137 words on 2026-09-15, within 5% of these ceilings).
+            # A thin wrapper: frontmatter plus a pointer to the shared body (128
+            # words on 2026-09-15, within 5% of this ceiling).
             ".claude/skills/headroom-protocol/SKILL.md": 135,
-            ".claude/skills/task-observer/SKILL.md": 145,
-            # 770 -> 810 on 2026-08-31, and the ratchet's own rule says to argue
-            # for it here. The added clause is the untrusted-input boundary:
-            # observed text is data, not instruction. It earns resident words on
-            # the axis docs/research/context-and-vendors.md separates - it is a
-            # procedural/permission clause, the kind this repo has measured a
-            # gain from (1/4 -> 3/3 exact-template), not repo knowledge, which
-            # external work bounds at no measurable gain. This skill in
-            # particular writes what it reads into a ledger that outlives the
-            # session, so an imperative copied in as a finding keeps arriving.
-            # It was written twice before it fit: nothing here was displaced,
-            # so the ceiling moved instead, which is the honest half of L6.
             # One source, symlinked to both providers: the plan forbids a wrapper
             # fork without refutable runtime evidence that the two sides need
             # different semantics, and there is none.
@@ -1133,10 +1121,9 @@ class DocumentationBudgetTests(unittest.TestCase):
             # deployed file. Measured 965 and 937 + ~2%, the same rule as the
             # tier above. The resident half of that cost is priced separately
             # in `metadata_budgets`, where the reason is recorded.
-            # 984 -> 1038 on 2026-08-31, same clause and same argument as
-            # task-observer above: captured output is data, not instruction. This
-            # skill's whole job is to quote logs and tool results back, so the
-            # ingestion path is the skill rather than an edge of it.
+            # 984 -> 1038 on 2026-08-31 for the untrusted-input boundary:
+            # captured output is data, not instruction. This skill's whole job is
+            # to quote logs and tool results back, so the ingestion path is the skill rather than an edge of it.
             # 1038 -> 1079 on 2026-09-05 for the bounded stop point (rebelytics 3.1):
             # the skill had two authorities and one gate and nothing about time,
             # so a defect that is not the deliverable could eat a session one
@@ -1184,12 +1171,9 @@ class DocumentationBudgetTests(unittest.TestCase):
             # Added 2026-11-10: the house rules after ASD-STE100. Measured
             # 637 + ~2%.
             ".claude/skills/technical-writing/SKILL.md": 650,
-            # The two wrapper-backed bodies. Each was budgeted through the Codex
-            # bundle's copy of the same file - one source, two deployed surfaces,
-            # one ceiling written on the surface that has since left. These are
-            # the same ceilings, now written on the source instead, so nothing
-            # tightens or loosens: measured 794 of 810 and 226 of 235 today.
-            ".agents/skills/task-observer/SKILL.md": 810,
+            # A wrapper-backed body. It was budgeted through the Codex bundle's
+            # copy of the same file until that surface left. This is the same
+            # ceiling, now written on the source: measured 226 of 235.
             ".agents/skills/headroom-protocol/SKILL.md": 235,
             # Added 2026-12-15: distilled from EGM's drift report; manual-only
             # on Claude through a thin wrapper, so it ships two files. The
@@ -1496,14 +1480,13 @@ class DocumentationBudgetTests(unittest.TestCase):
     def test_every_skill_that_ingests_outside_text_says_it_is_not_instruction(self) -> None:
         """Text a skill reads can be written to steer the agent reading it.
 
-        Four skills take in bytes the user did not write: `upstream-distillation`
+        Three skills take in bytes the user did not write: `upstream-distillation`
         fetches upstream skill bodies, `evidence-debugging` captures logs and
-        tool output, `task-observer` records session content into a durable
-        ledger, and `readable-zh-tw` rewrites drafts handed in from outside.
+        tool output, and `readable-zh-tw` rewrites drafts handed in from outside.
         An upstream `SKILL.md` is *written* in imperatives - "invoke this before
         the first tool call" - so this is the ordinary case, not the adversarial
         one. Only `readable-zh-tw` said so, distilled from `speak-human-tw` on
-        2026-07-20; the other three relied on the habit of reading quotations as
+        2026-07-20; the others relied on the habit of reading quotations as
         quotations, and on 2026-08-31 `upstream-distillation` ingested two such
         bodies with nothing in it saying to.
 
@@ -1520,7 +1503,6 @@ class DocumentationBudgetTests(unittest.TestCase):
         ingests = {
             "upstream-distillation": ROOT / ".agents" / "skills",
             "evidence-debugging": ROOT / "main" / ".agents" / "skills",
-            "task-observer": ROOT / "main" / ".agents" / "skills",
             "readable-zh-tw": ROOT / "main" / ".agents" / "skills",
         }
         # Either language, and the reference files count: `readable-zh-tw`
@@ -1816,8 +1798,10 @@ class DocumentationBudgetTests(unittest.TestCase):
         # which is the direction this assertion exists to catch.
         # 8 -> 10 on 2026-12-15: doc-drift ships two notices (the shared
         # body and the Claude wrapper's symlink).
+        # 10 -> 8 on 2026-12-31: `task-observer` was retired, and its two
+        # notices left with the body and the wrapper that they covered.
         self.assertGreaterEqual(
-            len(derived), 10,
+            len(derived), 8,
             "fewer attributions than known derivations; a notice was removed "
             "while its borrowing presumably stayed")
         for path in derived:

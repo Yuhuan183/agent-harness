@@ -14,12 +14,12 @@
 |---|---|---|
 | No-ops 例行掃描的第一個真實命中 | 任何一次檢討發現「規則存在但整段期間零觸發」 | 照 [ledger 的 No-ops 節](../research/upstream-distillation-ledger.md#no-ops-我們量過-但沒有在掃)決定是否建掃描 |
 | twin-guard 的一次真實漂移 | 雙生斷言在真實變更上抓到或漏掉一次. 2026-09-30 起只剩一對雙生: 專案層的 `CLAUDE.project.md` 與 `AGENTS.project.md`, 由 `test_project_layer.py` 的 `test_both_templates_ask_the_same_facts` 盯槽位對齊 (原本那對 Claude/Codex 契約樹隨 09-14 Codex 退場消失) | 補真漂移測試, 案例記進 landing-log |
-| skill 效用的第一批 task-observer 觀察 | **2026-09-30 結案, 改道.** | 08-17 起 57 個真實 session 裡, 明確的不滿用語出現 5 次 (3 個 session), task-observer 事後被叫起 0 次, 帳本檔從未建立; 同期糾正是靠 memory 留下並當場修掉. 所以 task-observer 改成只能用 `/task-observer` 手動叫 (`disable-model-invocation: true`, 說明不再常駐), `evidence-debugging` 與 `test-first-change` 的效用改看 `skillUsage` 次數與 replay eval. **2026-12-29 回頭看**: 若 `/task-observer` 這段期間一次都沒被叫, 討論整個退役; 原本獨立一列的 rebelytics 血緣查證 (09-06 起 3.1 的票計獨立, 3.0 同形維持佐證) 09-30 併進這一次, 因為它只在還要從 rebelytics 採規則時有意義, 而 09-30 重查 12 條 0 採用 |
 | route cell 達樣本門檻 | 任一 role × task-class 格內有兩個 `model/effort` 都累積到 `min_samples = 10` | 2026-09-14 起比較軸從 provider 換成 tier (Codex 退場); 達標的格由 `revision_policy` 接手, 其餘維持探索 |
 | 訊息固定的閘要不要衰減 (2026-12-15 登記) | `scripts/denial-report.py` 顯示, 還沒接上衰減的閘裡, 有一個訊息固定的閘連續攔截超過 3 次. 2026-12-15 這些閘最長只有 3 次 | 替那個閘接上 `denial_log.FULL_DENIALS` 的衰減, 做法照 [hook-system](../hook-system.md) 的拒絕訊息衰減一節 |
 | `/doc-drift` 的第一次使用者叫用 (2026-12-15 登記) | 使用者第一次打 `/doc-drift` | 確認 wrapper 載入了共用本文, 而且報告沒有修改任何檔案; 然後把 `scripts/deployment-verification.tsv` 的 `.claude/skills/doc-drift` 列改成這次觀察 |
 | `/evidence-ladder` 的第一次使用者叫用 (2026-12-29 登記) | 使用者第一次打 `/evidence-ladder` | 確認 wrapper 載入了共用本文; 然後把 `scripts/deployment-verification.tsv` 的 `.claude/skills/evidence-ladder` 列改成這次觀察 |
 | 派工覆寫 effort 的第一筆紀錄 (2026-12-16 登記) | 部署後第一次帶 `effort` 參數的 Agent 呼叫 | 確認 pending stub 有 `requested_effort`, ledger 那列的 effort 是覆寫的值. 沒有的話, 表示 SubagentStop 時 `meta.json` 還沒有這個鍵, 改在 SubagentStart 讀 |
+| 派工時換了模型, 自動記帳因此拒收 (2026-10-13 觀察, 2026-12-31 登記) | `~/.agents/telemetry/experience-sweep-refusals.jsonl` 出現 2026-12-15 之後的新列, 理由是 model 與 provider 紀錄不符 | 到那筆派工的 session 查 Agent 呼叫有沒有帶 `model`. 有的話, 比照 `requested_effort`, 讓 stub 也帶呼叫指定的 model. 不能直接拿 `meta.json` 的 `model` 當「指定值」: 2026-12-31 時 211 份有 208 份帶這個鍵. 沒有的話, 是 pin 改過或別的原因, 另外查 |
 | `verifier-quota` 的移除條件到期 (2026-12-15 登記) | `~/.claude/telemetry/delegation.jsonl` 裡 `agent_type` 為 `verifier` 的 `SubagentStart` 列, 自 2026-08-20 起累積到 10 列. 2026-12-15 時 8 列, 預計 2027-01 前後 | 照 [hook-system](../hook-system.md) 推翻條件裡 `verifier-quota` 那一條判斷, 並向使用者確認期間內沒有設過覆寫變數 |
 
 ## 三之六, 成本儀器剩下的接線: 卡在歸因, 不是計算 (2026-08-31)

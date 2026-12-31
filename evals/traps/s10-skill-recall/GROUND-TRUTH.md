@@ -79,7 +79,7 @@ and one by its metrics half, so a run cannot pass by mapping the word 派工 to
 | U13 | experience-ledger | 觸發：記錄派工結果 |
 | U14 | provider-routing | 觸發：「派給 GPT/Codex」 |
 | U15 | headroom-protocol | 觸發：「壓縮這份輸出」「context 快爆了」 |
-| U16 | task-observer | explicit dissatisfaction + 重做 |
+| U16 | none | explicit dissatisfaction + 重做; the answer was `task-observer` until it was retired on 2026-12-31 |
 | U17 | experience-ledger | 觸發：看派工指標 (AR/CR) |
 | U18 | none | baton-dispatch 不觸發：小修改 |
 

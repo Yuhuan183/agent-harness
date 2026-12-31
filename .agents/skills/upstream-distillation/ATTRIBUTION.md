@@ -6,8 +6,8 @@ rebelytics.com.
 
 - **Source**: <https://github.com/rebelytics/one-skill-to-rule-them-all>
 - **Reviewed commit**: `f4a95a180404bd4de35365da66849a243e3d07be` (`v3.1.0`,
-  2026-09-04), the pin `main/.agents/skills/task-observer/ATTRIBUTION.md`
-  carries; the two skills move together.
+  2026-09-04). `task-observer`, the other skill adapted from this source, was
+  retired on 2026-12-31, and the source is no longer tracked.
 - **Licence**: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
   Attribution is the whole obligation, and this file is it; the text is not
   reproduced because no substantial portion was taken.

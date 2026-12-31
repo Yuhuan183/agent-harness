@@ -51,10 +51,6 @@ Model and role routing — H/X profiles, deployment presets, role selection, sec
 不觸發：逐字翻譯、模仿特定品牌／個人 voice、事實查核、程式碼／log／設定檔。本 skill 管可讀性，不加個人風格。
 Triggers: "de-AI this text", "make it sound human", "how should this be laid out", "polish this zh-TW copy before publishing"; also zh-TW prose in technical docs (README, docs, skills). Not for: literal translation, brand-voice mimicry, fact-checking, code/log/config.
 
-## task-observer
-
-Capture and review reusable skill-improvement observations. Invoke after skill-assisted work receives explicit dissatisfaction or a requested correction or rework (for example, 不滿意, 不符合, 不是我要的, 修正, 重做, unhappy, not what I asked, wrong, fix, redo, or rework), or when the user asks to record feedback, inspect the backlog, act on an observation, or review improvement opportunities. After handling the immediate correction, proactively ask once whether to record the feedback; write only with explicit consent. Do not invoke for ordinary task execution, background monitoring, or automatic skill updates.
-
 ## technical-writing
 
 House rules for non-creative text in English or zh-TW: specs, docs, work documents, runtime files, briefs, commit messages, and code comments. Use before you write or review such text.

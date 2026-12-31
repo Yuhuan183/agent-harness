@@ -257,11 +257,11 @@ def deployed_skill_files() -> set[str]:
 
     A wrapper-backed skill contributes two files, not one. Five of the shared
     skills are whole-directory symlinks, so the `.claude/` path *is* the shared
-    body; four others (headroom-protocol, task-observer, doc-drift since
-    2026-12-15, evidence-ladder since 2026-12-29) carry a thin `SKILL.md` of
-    their own and reach the body through `shared-instructions.md`. Two of those
-    bodies were budgeted through the Codex bundle's copy of the same file until
-    2026-09-14, and deleting that bundle took their only ceiling with it - 794
+    body; three others (headroom-protocol, doc-drift since 2026-12-15,
+    evidence-ladder since 2026-12-29) carry a thin `SKILL.md` of
+    their own and reach the body through `shared-instructions.md`. Two such
+    bodies (one since retired) were budgeted through the Codex bundle's copy of
+    the same file until 2026-09-14, and deleting that bundle took their only ceiling with it - 794
     and 226 words left unratcheted, which is the 2026-07-30 failure this set
     exists to prevent, committed again by the same route. Derived from the tree
     rather than listed, so a new wrapper cannot repeat it.

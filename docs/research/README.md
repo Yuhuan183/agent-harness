@@ -97,7 +97,6 @@ v1.3.5 到 v1.3.10 的增量:
 | Headroom | 相依 | PyPI `headroom-ai` `0.39.1` (2026-09-30 查); `--1m` 的預設 model 在 0.39.1 與 main 仍寫死 `claude-opus-5`, 所以 `hclaude` 帶 `HEADROOM_1M_MODEL=opus` | 2026-09-30 | **只記上游, 不記本機**: 共用 repo 各部署版本不同. 自己那台跑什麼, 照 `main/.agents/docs/headroom-runtime.md` 開頭那四個來源當場問; 讀數在 [ledger 08-31 重查](upstream-distillation-ledger.md#2026-08-31-重查-六個遠端全掃-一個上游第一次真的動了來源檔) |
 | mattpocock/skills | 上游 | marketplace pin `c55ee46073ed923f86ce59a5eb3b6d895095d1b7` (2026-09-30 從公開 catalog 解析, catalog commit `2a8ad9f7`); 預設分支 head `d81f3a18` 再 +21, 尚未送出 | 2026-09-30 | **版本號不會告訴你內容變了**, 而且**預設分支不等於送出的版本**: pin 讀 catalog raw 檔 `mattpocock-skills` 條目的 `source.sha`. 09-30: 對前一個 pin +15, 四個來源檔 `upstream-recheck.sh` 全部 matches; head 上唯一動到來源檔的是 `CONTEXT.md` 改名 `GLOSSARY.md`, 那句我方本來就不採用. 見 [ledger 09-30 節](upstream-distillation-ledger.md#2026-09-30-重查-七個動-沒有一條規則要改) |
 | Raymondhou0917/speak-human-tw | 上游 | pin `3f5d595debc8ce9d208c61e4b8bfae421de30f76` (2026-09-30 推進, touched 仍只有 `assets/`) | 2026-09-30 | `readable-zh-tw` 的上游. 連續**七輪**都是機器人重畫星數圖, 判準 (`assets/` 以外有沒有路徑) 七次都不成立; 下次照舊看 `touched`, 見 [readable-zh-tw-upstream](readable-zh-tw-upstream.md#2026-09-30-重查-十七個-commit-第七輪) |
-| rebelytics/one-skill-to-rule-them-all | 上游 | pin `c479475c551ad84d3bfa572245d053ef3ec6e112` (`v3.4.0`, tag 即 head, 2026-09-25) | 2026-09-30 | `task-observer` 的上游. 3.2-3.4 十二條逐條, **無採用**; 上游自己記下文字寫的 backstop 會跟著規則一起失效, 支持 09-30 改成只能手動叫. 沒讀的 references 與只看標題的 commit 列在 [task-observer-upstream 09-30 節](task-observer-upstream.md#2026-09-30-重查-v340-上游自己證實文字觸發會失效) |
 | Claude Code client 的注入區塊 | 供應商製品 | 2.1.285 (2026-09-30): `opus_5_prompt_bundle` 的兩行仍不在, 「section not active on this build」, 自 2026-09-07 未變 | 2026-09-30 | **版本是機器本機的, 旗標是伺服器推的**, 兩邊都不該從這張表讀; 當場查用 `~/.claude/scripts/prompt-bundle-report` (`weekly-integrity` 只在移動時出聲). 取證在 [context-and-vendors](context-and-vendors.md) |
 | Artificial Analysis Intelligence Index | 研究 | v4.1.1 (August 2026) | 2026-08-14 | 點版本會回溯重算全部分數; 引用絕對值前先確認版本, 見 [model-evidence](model-evidence.md) |
 | `Sahir619/fable-method` | 上游 | plugin `v1.4.0`; 最後 commit `88b5cf3` (2026-07-15), 09-30 再查**未動**; MIT | 2026-09-30 | INTENT/TWINS/AUTH 強制行, QC fraud 清單與 trap-fixture 做法的來源. 案例在 [trap-experiments](trap-experiments.md#fable-method-案例-2026-07-22) |
@@ -110,6 +109,7 @@ v1.3.5 到 v1.3.10 的增量:
 
 | 來源 | 類別 | 停在 | 最後查核 | 為什麼停, 什麼情況重開 |
 |---|---|---|---|---|
+| rebelytics/one-skill-to-rule-them-all | 上游 | 停在 `c479475c551ad84d3bfa572245d053ef3ec6e112` (`v3.4.0`, 2026-09-25) | 2026-09-30 | 從它蒸餾的 `task-observer` 在 2026-12-31 退役. 只剩 repo 內部的 `upstream-distillation` 有兩條子句來自它, 授權紀錄在該 skill 的 `ATTRIBUTION.md`. 重開: 要再從它採規則. 逐條在 [task-observer-upstream](task-observer-upstream.md) |
 | pilotfish-codex | 同業 | release `1.7.1` (2026-08-11); tag `v1.7.2` 存在但沒有 release | 2026-09-05 | Codex CLI 分支, 而我方 2026-09-14 起沒有 Codex 面; 唯一借到的 circuit breaker 08-21 已落地. 重開: 再部署 Codex. 紀錄在 [peer-harnesses](peer-harnesses.md#pilotfish-codex-15-17-codex-cli-分支) |
 | Deep Agents | 同業 | PyPI `0.7.13` (2026-09-02); CLI `0.1.66`; `deepagents-acp 0.0.11` | 2026-09-05 | 主線是 session 身分穿過壓縮, 與我方的 `dispatch_id` 是同一件事, 沒有待辦在等它. 重開: 要改 `dispatch_id` 跨壓縮的設計時. 紀錄在 [peer-harnesses](peer-harnesses.md#deep-agents-0710--0713-cli-0166-2026-09-05-重查) |
 | `anthropics/claude-plugins-community` 的 `eli5` | 同業 | path 最後 commit `863e70dc7cff21a2facc749e40a7ecd1a5d19833` (2026-08-21); path 是根目錄的 `eli5` | 2026-09-05 | 七條逐條處置完, 2026-09-14 結案. 重開: 要再從它採規則. 逐條在 [community-skills-survey](community-skills-survey.md) |
@@ -199,7 +199,7 @@ v1.3.5 到 v1.3.10 的增量:
 |---|---|---|---|
 | [upstream-distillation-ledger.md](upstream-distillation-ledger.md) | 開著 (稽核軌跡) | 上游每一節蒸餾到哪裡, 捨棄了什麼 | 各 skill 的 `ATTRIBUTION.md`; `upstream-pin-report.py` |
 | [mattpocock-skills-integration.md](mattpocock-skills-integration.md) | 結案 (2026-09-10) | 工程工作流 skill 的採用與拒絕 | `evidence-debugging`, `test-first-change` |
-| [task-observer-upstream.md](task-observer-upstream.md) | 結案 (2026-09-10) | rebelytics 逐版逐條 | `task-observer` |
+| [task-observer-upstream.md](task-observer-upstream.md) | 結案 (2026-09-10) | rebelytics 逐版逐條 | `task-observer` (2026-12-31 退役) |
 | [ecc-survey.md](ecc-survey.md) | 結案 (2026-09-10) | 42 條裡 11 條沒有等價; 七項落地, 六項量過不做 | hook 環境開關文件, 拒絕訊息衰減, `deployment-verification.tsv`, skill 溯源 |
 | [trellis-survey.md](trellis-survey.md) | 結案 (2026-09-11) | 借形狀不借 prose (AGPL); 三項候選 09-11 全部結案: 量了一項 (沒差), 不建一項, 換落點落地一項 | `main/project/` |
 | [readable-zh-tw-upstream.md](readable-zh-tw-upstream.md) | 開著 (pin 紀錄) | 上游 speak-human-tw 的目標分岔 | `readable-zh-tw` |
